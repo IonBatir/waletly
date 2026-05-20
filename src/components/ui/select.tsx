@@ -3,10 +3,11 @@ import React, { forwardRef } from "react";
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   options: { label?: string; value: string | number }[] | string[];
+  error?: string;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, options, className = "", ...props }, ref) => {
+  ({ label, options, error, className = "", ...props }, ref) => {
     return (
       <div className={className}>
         <label className="block text-[12px] font-semibold text-on-surface-variant mb-2">
@@ -14,7 +15,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         </label>
         <select
           ref={ref}
-          className="w-full h-12 px-4 rounded-[12px] border border-outline-variant bg-surface-bright focus:border-primary focus:ring-0 outline-none transition-all text-body-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className={`w-full h-12 px-4 rounded-[12px] border ${
+            error
+              ? "border-semantic-down focus:border-semantic-down"
+              : "border-outline-variant focus:border-primary"
+          } bg-surface-bright focus:ring-0 outline-none transition-all text-body-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed`}
           {...props}
         >
           {options.map((opt, i) => {
@@ -27,6 +32,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             );
           })}
         </select>
+        {error && (
+          <span className="block mt-1 text-[11px] font-medium text-semantic-down">
+            {error}
+          </span>
+        )}
       </div>
     );
   },
