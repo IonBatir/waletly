@@ -1,22 +1,22 @@
 import React, { useState } from "react";
 import { z } from "zod";
 
+import { useAuth } from "@/hooks";
 import { addWallet } from "@/lib/db";
-import { useAuth } from "@/lib/auth-context";
-import {
-  DEFAULT_CURRENCY,
-  DEFAULT_WALLET_TYPE,
-  DEFAULT_WALLET_COLOR,
-  WALLET_COLOR_OPTIONS,
-  CURRENCY_OPTIONS,
-  WALLET_TYPE_OPTIONS,
-} from "@/lib/constants";
+import { generateRandomColor } from "@/lib/utils";
+import { Currency, WalletType } from "@/types";
 
 // UI Components
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
+
+const WALLET_TYPE_OPTIONS = Object.values(WalletType);
+const CURRENCY_OPTIONS = Object.values(Currency);
+const WALLET_COLOR_OPTIONS = Array(5)
+  .fill(null)
+  .map(() => generateRandomColor());
 
 interface CreateWalletModalProps {
   isOpen: boolean;
@@ -25,29 +25,34 @@ interface CreateWalletModalProps {
 }
 
 const walletSchema = z.object({
-  name: z.string()
+  name: z
+    .string()
     .trim()
     .min(1, "Wallet name is required")
     .max(50, "Wallet name cannot exceed 50 characters"),
-  type: z.string(),
-  currency: z.string(),
-  balance: z.string()
+  type: z.enum(WalletType),
+  currency: z.enum(Currency),
+  balance: z
+    .string()
     .min(1, "Starting balance is required")
-    .refine((val) => {
-      const num = Number(val);
-      return !isNaN(num) && num > 0;
-    }, {
-      message: "Starting balance must be a number greater than 0",
-    }),
+    .refine(
+      (val) => {
+        const num = Number(val);
+        return !isNaN(num) && num > 0;
+      },
+      {
+        message: "Starting balance must be a number greater than 0",
+      },
+    ),
   color: z.string(),
 });
 
 const INITIAL_FORM_STATE = {
   name: "",
-  type: DEFAULT_WALLET_TYPE,
-  currency: DEFAULT_CURRENCY,
+  type: WALLET_TYPE_OPTIONS[0],
+  currency: CURRENCY_OPTIONS[0],
   balance: "",
-  color: DEFAULT_WALLET_COLOR,
+  color: WALLET_COLOR_OPTIONS[0],
 };
 
 export function CreateWalletModal({
@@ -58,10 +63,17 @@ export function CreateWalletModal({
   const { user } = useAuth();
 
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
-  const [errors, setErrors] = useState<{ name?: string; balance?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string;
+    balance?: string;
+    general?: string;
+  }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (field: keyof typeof INITIAL_FORM_STATE, value: string) => {
+  const handleChange = (
+    field: keyof typeof INITIAL_FORM_STATE,
+    value: string,
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field as keyof typeof errors]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -105,13 +117,15 @@ export function CreateWalletModal({
         color: parsedData.color,
       });
 
-      // Reset form
       setFormData(INITIAL_FORM_STATE);
       onSuccess(`Wallet "${parsedData.name}" created successfully!`);
       onClose();
     } catch (error) {
       console.error("Failed to create wallet:", error);
-      const message = error instanceof Error ? error.message : "Failed to create wallet. Please try again.";
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to create wallet. Please try again.";
       setErrors({ general: message });
     } finally {
       setIsSubmitting(false);
@@ -146,7 +160,7 @@ export function CreateWalletModal({
             options={WALLET_TYPE_OPTIONS}
             disabled={isSubmitting}
           />
-          
+
           <Select
             label="Currency"
             value={formData.currency}
