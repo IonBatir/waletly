@@ -97,7 +97,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout>
       <AuthCard
-        title="Secure your wealth"
+        title="Register to secure your wealth"
         subtitle="Create a personal account to start managing your portfolio today."
         error={error}
         onGoogleSignIn={handleGoogleSignIn}
