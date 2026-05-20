@@ -9,7 +9,7 @@ export interface Wallet {
 
 export interface Transaction {
   id: string;
-  category: string; // e.g. "Shopping", "Income", "Food & Drink", "Transport", "Housing", "Entertainment"
+  category: string; // e.g. "Groceries", "Food & Drink", "Shopping", "Transportation", "Housing & Utilities", "Entertainment & Leisure", "Health & Wellness", "Travel & Lodging", "Salary & Income", "Others"
   note: string;
   amount: number;
   currency: string;
@@ -17,3 +17,10 @@ export interface Transaction {
   walletId: string;
   type: "income" | "expense" | "transfer";
 }
+
+export enum Timeframe {
+  THREE_MONTHS = "3M",
+  SIX_MONTHS = "6M",
+  ONE_YEAR = "1Y",
+}
+
