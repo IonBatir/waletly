@@ -1,10 +1,12 @@
-import { Transaction, TransactionType } from "@/types";
 import {
-  formatTransactionDate,
   formatCurrency,
-  getCategoryIcon,
+  formatTransactionDate,
   getCategoryColorClass,
+  getCategoryIcon,
 } from "@/lib/utils";
+import { Transaction, TransactionType } from "@/types";
+
+import Icon from "../ui/Icon";
 
 interface TransactionRowProps {
   tx: Transaction;
@@ -12,7 +14,6 @@ interface TransactionRowProps {
 }
 
 export function TransactionRow({ tx, walletName }: TransactionRowProps) {
-  const IconComponent = getCategoryIcon(tx.category);
   const colorClass = getCategoryColorClass(tx.category, tx.type);
 
   return (
@@ -20,7 +21,10 @@ export function TransactionRow({ tx, walletName }: TransactionRowProps) {
       <div
         className={`w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0 ${colorClass}`}
       >
-        <IconComponent className="w-[18px] h-[18px]" />
+        <Icon
+          icon={getCategoryIcon(tx.category)}
+          className="w-[18px] h-[18px]"
+        />
       </div>
 
       <div className="flex-1 min-w-0">

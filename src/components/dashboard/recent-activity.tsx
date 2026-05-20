@@ -7,9 +7,10 @@ import {
 } from "@/lib/utils";
 import { Transaction, TransactionType, Wallet } from "@/types";
 
+import Icon from "../ui/Icon";
+
 const CategoryIcon = ({ category }: { category: string }) => {
-  const IconComponent = getCategoryIcon(category);
-  return <IconComponent className="w-5 h-5" />;
+  return <Icon icon={getCategoryIcon(category)} className="w-5 h-5" />;
 };
 
 interface RecentActivityProps {
