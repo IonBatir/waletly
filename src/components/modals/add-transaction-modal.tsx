@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { useAuth } from "@/hooks";
 import { addTransaction } from "@/lib/db";
-import { useAuth } from "@/lib/auth-context";
-import { Wallet } from "@/types";
-import { DEFAULT_TX_CATEGORY, TX_CATEGORY_OPTIONS } from "@/lib/constants";
+import { TransactionCategory, TransactionType, Wallet } from "@/types";
 
-// UI Components
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { Select } from "@/components/ui/select";
+import { TabToggle } from "@/components/ui/tab-toggle";
+
+const TX_CATEGORY_OPTIONS = Object.values(TransactionCategory);
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -20,26 +21,30 @@ interface AddTransactionModalProps {
 }
 
 const transactionSchema = z.object({
-  type: z.enum(["expense", "income"]),
+  type: z.enum(TransactionType),
   walletId: z.string().min(1, "Target wallet is required"),
-  amount: z.string()
+  amount: z
+    .string()
     .min(1, "Amount is required")
-    .refine((val) => {
-      const num = Number(val);
-      return !isNaN(num) && num > 0;
-    }, {
-      message: "Amount must be a number greater than 0",
-    }),
-  category: z.string().min(1, "Category is required"),
+    .refine(
+      (val) => {
+        const num = Number(val);
+        return !isNaN(num) && num > 0;
+      },
+      {
+        message: "Amount must be a number greater than 0",
+      },
+    ),
+  category: z.enum(TransactionCategory),
   date: z.string().min(1, "Date is required"),
   description: z.string().optional(),
 });
 
 const INITIAL_FORM_STATE = {
-  type: "expense" as "expense" | "income",
+  type: TransactionType.EXPENSE,
   walletId: "",
   amount: "",
-  category: DEFAULT_TX_CATEGORY,
+  category: TX_CATEGORY_OPTIONS[0],
   date: new Date().toISOString().split("T")[0],
   description: "",
 };
@@ -70,7 +75,10 @@ export function AddTransactionModal({
     }
   }, [wallets, formData.walletId]);
 
-  const handleChange = (field: keyof typeof INITIAL_FORM_STATE, value: string) => {
+  const handleChange = (
+    field: keyof typeof INITIAL_FORM_STATE,
+    value: string,
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field as keyof typeof errors]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -116,7 +124,9 @@ export function AddTransactionModal({
       const amountNum = Number(parsedData.amount);
       await addTransaction(user.uid, {
         category: parsedData.category,
-        note: parsedData.description?.trim() || `${parsedData.category} transaction`,
+        note:
+          parsedData.description?.trim() ||
+          `${parsedData.category} transaction`,
         amount: amountNum,
         currency: selectedWallet.currency,
         date: new Date(parsedData.date + "T00:00:00").getTime(),
@@ -130,7 +140,10 @@ export function AddTransactionModal({
       onClose();
     } catch (error) {
       console.error("Failed to add transaction:", error);
-      const message = error instanceof Error ? error.message : "Failed to add transaction. Please try again.";
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to add transaction. Please try again.";
       setErrors({ general: message });
     } finally {
       setIsSubmitting(false);
@@ -146,32 +159,15 @@ export function AddTransactionModal({
           </div>
         )}
 
-        <div className="flex p-1 bg-surface-container rounded-full">
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleChange("type", "expense")}
-            className={`flex-1 py-2 text-[13px] font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-              formData.type === "expense"
-                ? "bg-white text-on-surface shadow-sm"
-                : "text-on-surface-variant hover:text-on-surface"
-            }`}
-          >
-            Expense
-          </button>
-          <button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleChange("type", "income")}
-            className={`flex-1 py-2 text-[13px] font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-              formData.type === "income"
-                ? "bg-white text-on-surface shadow-sm"
-                : "text-on-surface-variant hover:text-on-surface"
-            }`}
-          >
-            Income
-          </button>
-        </div>
+        <TabToggle
+          options={[
+            { value: TransactionType.EXPENSE, label: "Expense" },
+            { value: TransactionType.INCOME, label: "Income" },
+          ]}
+          value={formData.type}
+          onChange={(value) => handleChange("type", value)}
+          disabled={isSubmitting}
+        />
 
         <Select
           label="Target Wallet"
