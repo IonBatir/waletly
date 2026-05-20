@@ -27,12 +27,10 @@ export function AuthLayout({ children }: AuthLayoutProps) {
         </Link>
       </header>
 
-      {/* Main Form Content */}
       <main className="flex-grow flex items-start justify-center px-margin-mobile pt-stack-md">
         {children}
       </main>
 
-      {/* Footer Section */}
       <footer className="w-full flex flex-col items-center justify-center py-stack-md gap-stack-xs bg-transparent">
         <div className="flex gap-stack-md mb-2">
           <Link

@@ -13,6 +13,7 @@ import { AuthButton } from "@/components/auth/auth-button";
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthInput } from "@/components/auth/auth-input";
 import { AuthLayout } from "@/components/auth/auth-layout";
+
 import { useAuth } from "@/hooks";
 import { auth } from "@/lib/firebase";
 import { AppRoutes } from "@/lib/routes";
@@ -97,7 +98,6 @@ export default function LoginPage() {
         isSubmitting={isSubmitting}
       >
         <form className="space-y-stack-md" onSubmit={handleSubmit(onSubmit)}>
-          {/* Email field */}
           <AuthInput
             id="email"
             label="Email"
@@ -109,7 +109,6 @@ export default function LoginPage() {
             {...register("email")}
           />
 
-          {/* Password field */}
           <AuthInput
             id="password"
             label="Password"
@@ -129,13 +128,11 @@ export default function LoginPage() {
             {...register("password")}
           />
 
-          {/* CTA Button */}
           <AuthButton type="submit" isSubmitting={isSubmitting}>
             Sign In
           </AuthButton>
         </form>
 
-        {/* Navigation Footer */}
         <div className="mt-stack-lg text-center">
           <p className="font-sans text-[14px] leading-[20px] text-on-surface-variant">
             Don&apos;t have an account?{" "}

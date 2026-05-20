@@ -6,7 +6,6 @@ import { useAuth, useToastMessage } from "@/hooks";
 import { subscribeToTransactions, subscribeToWallets } from "@/lib/db";
 import { Transaction, Wallet } from "@/types";
 
-// Components
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { SpendingChart } from "@/components/dashboard/spending-chart";
 import { TotalBalanceCards } from "@/components/dashboard/total-balance-cards";

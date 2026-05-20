@@ -49,7 +49,6 @@ export function RecentActivity({
       </div>
 
       {transactions.length === 0 ? (
-        /* Transactions Empty State */
         <div className="py-16 text-center flex flex-col items-center">
           <ReceiptText className="w-9 h-9 text-outline mb-2" />
           <p className="text-[14px] text-on-surface-variant">
@@ -57,7 +56,6 @@ export function RecentActivity({
           </p>
         </div>
       ) : (
-        /* Transactions List */
         <div className="divide-y divide-outline-variant">
           {transactions.slice(0, 5).map((tx) => (
             <div

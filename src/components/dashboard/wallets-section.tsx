@@ -39,7 +39,6 @@ export function WalletsSection({
       </div>
 
       {wallets.length === 0 ? (
-        /* Wallets Empty State */
         <div className="border-2 border-dashed border-outline-variant rounded-[24px] py-16 px-6 flex flex-col items-center justify-center text-center">
           <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
             <WalletIcon className="w-8 h-8 text-on-surface-variant" />
@@ -60,7 +59,6 @@ export function WalletsSection({
           </button>
         </div>
       ) : (
-        /* Wallets Grid */
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {wallets.map((wallet) => (
             <div

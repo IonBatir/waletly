@@ -20,7 +20,6 @@ export function AuthCard({
 }: AuthCardProps) {
   return (
     <div className="w-full max-w-[420px] bg-surface-container-lowest border border-outline-variant rounded-[24px] p-stack-lg shadow-sm transition-all duration-300 transform translate-y-0 opacity-100">
-      {/* Brand Identity / Headings */}
       <div className="mb-stack-lg text-center md:text-left">
         <h2 className="font-sans font-medium text-[24px] leading-[32px] tracking-[-0.01em] text-on-surface mb-stack-xs">
           {title}
@@ -30,7 +29,6 @@ export function AuthCard({
         </p>
       </div>
 
-      {/* Global Error Banner */}
       {error && (
         <div className="mb-6 p-4 bg-error-container border border-error/20 rounded-[12px] text-error font-sans text-[14px] leading-[20px] flex items-start gap-2 animate-fadeIn">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
@@ -38,10 +36,8 @@ export function AuthCard({
         </div>
       )}
 
-      {/* Form Slots */}
       {children}
 
-      {/* Social Google Login */}
       {onGoogleSignIn && (
         <div className="mt-stack-md pt-stack-md border-t border-outline-variant flex flex-col gap-3">
           <button

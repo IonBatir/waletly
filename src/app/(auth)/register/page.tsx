@@ -13,6 +13,7 @@ import { AuthButton } from "@/components/auth/auth-button";
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthInput } from "@/components/auth/auth-input";
 import { AuthLayout } from "@/components/auth/auth-layout";
+
 import { useAuth } from "@/hooks";
 import { auth } from "@/lib/firebase";
 import { AppRoutes } from "@/lib/routes";
@@ -54,7 +55,6 @@ export default function RegisterPage() {
         data.email,
         data.password,
       );
-      // Set the display name for the user
       await updateProfile(userCredential.user, {
         displayName: data.fullName,
       });
@@ -104,7 +104,6 @@ export default function RegisterPage() {
         isSubmitting={isSubmitting}
       >
         <form className="space-y-stack-md" onSubmit={handleSubmit(onSubmit)}>
-          {/* Full Name field */}
           <AuthInput
             id="full_name"
             label="Full Name"
@@ -116,7 +115,6 @@ export default function RegisterPage() {
             {...register("fullName")}
           />
 
-          {/* Email field */}
           <AuthInput
             id="email"
             label="Email Address"
@@ -128,7 +126,6 @@ export default function RegisterPage() {
             {...register("email")}
           />
 
-          {/* Password field */}
           <AuthInput
             id="password"
             label="Password"
@@ -147,7 +144,6 @@ export default function RegisterPage() {
           </AuthButton>
         </form>
 
-        {/* Navigation Footer */}
         <div className="mt-stack-lg text-center">
           <p className="font-sans text-[14px] leading-[20px] text-on-surface-variant">
             Already have an account?{" "}

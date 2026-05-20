@@ -6,7 +6,6 @@ import { addWallet } from "@/lib/db";
 import { generateRandomColor } from "@/lib/utils";
 import { Currency, WalletType } from "@/types";
 
-// UI Components
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";

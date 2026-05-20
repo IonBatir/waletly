@@ -14,9 +14,6 @@ const USER_COLLECTION = "users";
 const WALLETS_COLLECTION = "wallets";
 const TRANSACTIONS_COLLECTION = "transactions";
 
-/**
- * Add a new wallet for a user in Firestore
- */
 export async function addWallet(
   userId: string,
   walletData: Omit<Wallet, "id">,
@@ -34,9 +31,6 @@ export async function addWallet(
   return docRef.id;
 }
 
-/**
- * Add a transaction for a user and update the associated wallet's balance atomically.
- */
 export async function addTransaction(
   userId: string,
   txData: Omit<Transaction, "id">,
@@ -49,10 +43,8 @@ export async function addTransaction(
     txData.walletId,
   );
 
-  // We run a Firestore transaction to ensure the balance updates atomically
   let txId = "";
   await runTransaction(db, async (firestoreTransaction) => {
-    // 1. Read the wallet
     const walletDoc = await firestoreTransaction.get(walletDocRef);
     if (!walletDoc.exists()) {
       throw new Error("Wallet does not exist!");
@@ -62,14 +54,12 @@ export async function addTransaction(
     const txAmount = Math.abs(Number(txData.amount));
     let newBalance = currentBalance;
 
-    // Adjust balance depending on transaction type
     if (txData.type === TransactionType.EXPENSE) {
       newBalance = currentBalance - txAmount;
     } else if (txData.type === TransactionType.INCOME) {
       newBalance = currentBalance + txAmount;
     }
 
-    // 2. Add the transaction document
     const newTxDocRef = doc(
       collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
     );
@@ -79,7 +69,6 @@ export async function addTransaction(
       amount: txAmount,
     });
 
-    // 3. Update the wallet balance
     firestoreTransaction.update(walletDocRef, {
       balance: newBalance,
     });

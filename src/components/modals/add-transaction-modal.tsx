@@ -67,10 +67,8 @@ export function AddTransactionModal({
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Set default wallet ID when modal opens or wallets list changes
   useEffect(() => {
     if (wallets.length > 0 && !formData.walletId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFormData((prev) => ({ ...prev, walletId: wallets[0].id }));
     }
   }, [wallets, formData.walletId]);
@@ -134,7 +132,6 @@ export function AddTransactionModal({
         type: parsedData.type,
       });
 
-      // Reset form (we preserve the walletId to the currently selected one for better UX)
       setFormData({ ...INITIAL_FORM_STATE, walletId: parsedData.walletId });
       onSuccess("Transaction added successfully!");
       onClose();
