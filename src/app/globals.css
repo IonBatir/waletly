@@ -359,10 +359,10 @@ body {
   border: 1px solid var(--color-hairline);
   outline: none;
   transition: all 0.2s ease-in-out;
-}
 
-@utility text-input:focus {
-  border: 2px solid var(--color-primary);
+  &:focus {
+    border: 2px solid var(--color-primary);
+  }
 }
 
 @utility search-input-pill {
