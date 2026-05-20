@@ -1,53 +1,20 @@
 "use client";
 
-import { LayoutDashboard, LogOut, ReceiptText, Wallet, LucideIcon } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import { useAuth } from "@/lib/auth-context";
 import { APP_NAME } from "@/lib/constants";
-import { AppRoutes } from "@/lib/routes";
+import { NAV_ITEMS } from "@/lib/nav";
 
-interface NavItem {
-  name: string;
-  href: AppRoutes;
-  icon: LucideIcon;
-}
-
-const navItems: NavItem[] = [
-  {
-    name: "Dashboard",
-    href: AppRoutes.HOME,
-    icon: LayoutDashboard,
-  },
-  {
-    name: "Transactions",
-    href: AppRoutes.TRANSACTIONS,
-    icon: ReceiptText,
-  },
-  {
-    name: "Wallets",
-    href: AppRoutes.WALLETS,
-    icon: Wallet,
-  },
-];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { signOut } = useAuth();
-
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-      router.push(AppRoutes.LOGIN);
-    } catch (error) {
-      console.error("Sign out failed:", error);
-    }
-  };
+  const { handleSignOut } = useAuth();
 
   return (
-    <aside className="fixed left-0 top-0 bottom-0 flex flex-col justify-between py-6 bg-surface-container-lowest w-64 border-r border-outline-variant z-40">
+    <aside className="hidden md:flex flex-col justify-between flex-shrink-0 py-6 bg-surface-container-lowest w-64 border-r border-outline-variant">
       <div className="flex flex-col">
         {/* Brand Logo */}
         <div className="px-6 mb-10">
@@ -61,7 +28,7 @@ export function Sidebar() {
 
         {/* Navigation Links */}
         <nav className="flex flex-col space-y-1">
-          {navItems.map((item) => {
+          {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
 

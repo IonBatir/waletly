@@ -146,11 +146,16 @@
   --text-legal-band-font-weight: 400;
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
 body {
   background-color: var(--color-surface-soft, #f7f7f7);
   color: var(--color-on-surface, #191c1d);
   font-family: var(--font-sans);
-  min-height: max(884px, 100dvh);
 }
 
 /* Custom Components utilities mapped from DESIGN.md */
