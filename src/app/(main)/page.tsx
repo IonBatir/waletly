@@ -7,7 +7,7 @@ import { subscribeToTransactions, subscribeToWallets } from "@/lib/db";
 import { Transaction, Wallet } from "@/types";
 
 import { RecentActivity } from "@/components/dashboard/recent-activity";
-import { SpendingChart } from "@/components/dashboard/spending-chart";
+import { MonthlySpendingOverview } from "@/components/dashboard/spending-chart";
 import { TotalBalanceCards } from "@/components/dashboard/total-balance-cards";
 import { WalletsSection } from "@/components/dashboard/wallets-section";
 import { AddTransactionModal } from "@/components/modals/add-transaction-modal";
@@ -65,7 +65,7 @@ export default function HomePage() {
               onOpenWalletModal={() => setIsWalletModalOpen(true)}
             />
 
-            <SpendingChart transactions={transactions} />
+            <MonthlySpendingOverview transactions={transactions} />
 
             <RecentActivity
               transactions={transactions}

@@ -1,72 +1,132 @@
-import { BarChart3 } from "lucide-react";
+"use client";
+
+import { PieChart } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { TabToggle } from "@/components/ui/tab-toggle";
+import { formatCurrency } from "@/lib/utils";
 import { Transaction } from "@/types";
-import {
-  computeMonthlySpending,
-  extractCurrencies,
-} from "./compute-monthly-spending";
-import { CurrencyLegend } from "./currency-legend";
-import { MonthColumn } from "./month-column";
-import { Timeframe, TimeframeSelector } from "./timeframe-selector";
 
-interface SpendingChartProps {
+import { CategoryBar } from "./category-bar";
+import {
+  computeMonthSpending,
+  getAvailableCurrencies,
+  getAvailableMonths,
+} from "./compute-spending";
+import { MonthSelector } from "./month-selector";
+
+interface MonthlySpendingOverviewProps {
   transactions: Transaction[];
 }
 
-export function SpendingChart({ transactions }: SpendingChartProps) {
-  const [timeframe, setTimeframe] = useState<Timeframe>(Timeframe.SIX_MONTHS);
-
-  const expenseTransactions = useMemo(
-    () => transactions.filter((t) => t.type === "expense"),
+export function MonthlySpendingOverview({
+  transactions,
+}: MonthlySpendingOverviewProps) {
+  const months = useMemo(
+    () => getAvailableMonths(transactions),
     [transactions],
   );
 
   const currencies = useMemo(
-    () => extractCurrencies(expenseTransactions),
-    [expenseTransactions],
+    () => getAvailableCurrencies(transactions),
+    [transactions],
   );
 
-  const { monthlySpending, maxSpending } = useMemo(
-    () => computeMonthlySpending(expenseTransactions, currencies, timeframe),
-    [expenseTransactions, currencies, timeframe],
-  );
+  const [selectedMonth, setSelectedMonth] = useState<string>("");
+
+  const [selectedCurrency, setSelectedCurrency] = useState<string>("");
+
+  const activeMonth = useMemo(() => {
+    if (months.length === 0) return "";
+    const isValid = months.some((m) => m.value === selectedMonth);
+    return isValid ? selectedMonth : months[0].value;
+  }, [months, selectedMonth]);
+
+  const activeCurrency = useMemo(() => {
+    if (currencies.length === 0) return "";
+    const isValid = currencies.includes(selectedCurrency);
+    return isValid ? selectedCurrency : currencies[0];
+  }, [currencies, selectedCurrency]);
+
+  const { totalSpent, categoryBreakdown } = useMemo(() => {
+    if (!activeMonth || !activeCurrency) {
+      return { totalSpent: 0, categoryBreakdown: [] };
+    }
+    return computeMonthSpending(transactions, activeMonth, activeCurrency);
+  }, [transactions, activeMonth, activeCurrency]);
+
+  const currencyOptions = useMemo(() => {
+    return currencies.map((curr) => ({
+      value: curr,
+      label: curr,
+    }));
+  }, [currencies]);
+
+  const showCurrencySwitcher = currencies.length > 1;
 
   return (
-    <section className="bg-surface-container-lowest border border-outline-variant rounded-[24px] p-6 flex flex-col justify-between min-h-[400px] mb-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+    <section className="bg-surface-container-lowest border border-outline-variant rounded-[24px] p-6 flex flex-col justify-between mb-8 group hover:border-primary/40 transition-all duration-300">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
           <h3 className="text-[16px] font-bold text-on-surface">
-            Spending Overview
+            Monthly Spending
           </h3>
           <p className="text-[12px] text-on-surface-variant mt-0.5">
-            Expenses broken down by month and currency.
+            Detailed spending breakdown by categories.
           </p>
         </div>
 
-        {expenseTransactions.length > 0 && (
-          <CurrencyLegend currencies={currencies} />
-        )}
+        <div className="flex flex-wrap items-center gap-4 self-stretch sm:self-auto justify-between sm:justify-start">
+          {showCurrencySwitcher && (
+            <TabToggle
+              options={currencyOptions}
+              value={activeCurrency}
+              onChange={setSelectedCurrency}
+            />
+          )}
 
-        <TimeframeSelector value={timeframe} onChange={setTimeframe} />
+          {months.length > 0 && (
+            <MonthSelector
+              months={months}
+              selectedValue={activeMonth}
+              onChange={setSelectedMonth}
+            />
+          )}
+        </div>
       </div>
 
-      {expenseTransactions.length === 0 ? (
-        <div className="flex-grow flex flex-col items-center justify-center border border-dashed border-outline-variant rounded-xl p-8 text-center bg-surface-soft/30 mb-2">
-          <BarChart3 className="w-8 h-8 text-outline mb-2" />
-          <p className="text-body-sm text-on-surface-variant">
-            No expense records to display.
+      {categoryBreakdown.length === 0 ? (
+        <div className="flex-grow flex flex-col items-center justify-center border border-dashed border-outline-variant rounded-[24px] p-8 text-center bg-surface-soft/30 min-h-[220px]">
+          <PieChart className="w-10 h-10 text-outline mb-2 animate-pulse" />
+          <p className="text-body-sm font-semibold text-on-surface-variant">
+            No expenses found
+          </p>
+          <p className="text-[12px] text-outline mt-1">
+            There are no expense records for the selected filters.
           </p>
         </div>
       ) : (
-        <div className="flex-grow flex items-end justify-between gap-4 px-4 pb-6 mt-4 relative h-64 border-b border-outline-variant">
-          {monthlySpending.map((monthData) => (
-            <MonthColumn
-              key={monthData.name}
-              monthData={monthData}
-              maxSpending={maxSpending}
-            />
-          ))}
+        <div className="flex flex-col md:flex-row md:items-center gap-8 md:gap-12 py-4">
+          <div className="flex flex-col shrink-0 min-w-[200px] border-b md:border-b-0 md:border-r border-outline-variant/60 pb-6 md:pb-0 md:pr-12">
+            <span className="text-outline text-[12px] font-bold uppercase tracking-wider block mb-1">
+              Total Spent
+            </span>
+            <span className="text-[44px] font-normal leading-tight tracking-tight text-on-surface font-mono select-all">
+              {formatCurrency(totalSpent, activeCurrency)}
+            </span>
+          </div>
+
+          <div className="flex-grow space-y-4 max-h-[300px] overflow-y-auto pr-2">
+            {categoryBreakdown.map((item) => (
+              <CategoryBar
+                key={item.category}
+                category={item.category}
+                amount={item.amount}
+                percentage={item.percentage}
+                currency={activeCurrency}
+              />
+            ))}
+          </div>
         </div>
       )}
     </section>
