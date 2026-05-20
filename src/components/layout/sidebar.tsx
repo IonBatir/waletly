@@ -4,10 +4,9 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/hooks";
 import { APP_NAME } from "@/lib/constants";
 import { NAV_ITEMS } from "@/lib/nav";
-
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -16,7 +15,6 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col justify-between flex-shrink-0 py-6 bg-surface-container-lowest w-64 border-r border-outline-variant">
       <div className="flex flex-col">
-        {/* Brand Logo */}
         <div className="px-6 mb-10">
           <h1 className="font-sans text-[20px] font-bold tracking-tight text-primary leading-6">
             {APP_NAME}
@@ -26,7 +24,6 @@ export function Sidebar() {
           </p>
         </div>
 
-        {/* Navigation Links */}
         <nav className="flex flex-col space-y-1">
           {NAV_ITEMS.map((item) => {
             const isActive = pathname === item.href;
@@ -43,14 +40,15 @@ export function Sidebar() {
                 }`}
               >
                 <Icon className="w-5 h-5 mr-3 select-none" />
-                <span className="text-[14px] font-medium leading-5">{item.name}</span>
+                <span className="text-[14px] font-medium leading-5">
+                  {item.name}
+                </span>
               </Link>
             );
           })}
         </nav>
       </div>
 
-      {/* Footer Sign Out */}
       <div className="px-6">
         <button
           onClick={handleSignOut}

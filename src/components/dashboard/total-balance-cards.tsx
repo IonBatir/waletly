@@ -1,13 +1,26 @@
+import { formatCurrency } from "@/lib/utils";
+import { Currency, Wallet } from "@/types";
+
 interface TotalBalanceCardsProps {
-  activeBalances: [string, number][];
-  formatCurrency: (val: number, currency: string) => string;
+  wallets: Wallet[];
 }
 
-export function TotalBalanceCards({
-  activeBalances,
-  formatCurrency,
-}: TotalBalanceCardsProps) {
-  if (activeBalances.length === 0) return null;
+export function TotalBalanceCards({ wallets }: TotalBalanceCardsProps) {
+  if (wallets.length === 0) return null;
+
+  const currencyTotals = wallets.reduce<Record<string, number>>(
+    (totals, wallet) => {
+      const currency = wallet.currency || Currency.EUR;
+      const balance = Number(wallet.balance) || 0;
+      totals[currency] = (totals[currency] || 0) + balance;
+      return totals;
+    },
+    {},
+  );
+
+  const activeBalances = Object.entries(currencyTotals).filter(
+    ([, total]) => total !== 0,
+  );
 
   return (
     <section className="space-y-4">
