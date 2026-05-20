@@ -37,17 +37,14 @@ export async function addTransaction(
     }
 
     const currentBalance = Number(walletDoc.data().balance || 0);
-    const txAmount = Number(txData.amount);
+    const txAmount = Math.abs(Number(txData.amount));
     let newBalance = currentBalance;
 
     // Adjust balance depending on transaction type
-    if (txData.type === "expense") {
-      newBalance = currentBalance - Math.abs(txAmount);
+    if (txData.type === "expense" || txData.type === "transfer") {
+      newBalance = currentBalance - txAmount;
     } else if (txData.type === "income") {
-      newBalance = currentBalance + Math.abs(txAmount);
-    } else if (txData.type === "transfer") {
-      // For general transfer, we deduct from source (handled externally or simplified as expense here)
-      newBalance = currentBalance + txAmount; // txAmount can be negative for source wallet
+      newBalance = currentBalance + txAmount;
     }
 
     // 2. Add the transaction document
