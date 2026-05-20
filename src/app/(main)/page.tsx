@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+import { useAuth, useToastMessage } from "@/hooks";
+import { subscribeToTransactions, subscribeToWallets } from "@/lib/db";
+import { Transaction, Wallet } from "@/types";
+
+// Components
+import { RecentActivity } from "@/components/dashboard/recent-activity";
+import { SpendingChart } from "@/components/dashboard/spending-chart";
+import { TotalBalanceCards } from "@/components/dashboard/total-balance-cards";
+import { WalletsSection } from "@/components/dashboard/wallets-section";
+import { AddTransactionModal } from "@/components/modals/add-transaction-modal";
+import { CreateWalletModal } from "@/components/modals/create-wallet-modal";
+import { PageLoader } from "@/components/ui/page-loader";
+import { Toast } from "@/components/ui/toast";
+
+export default function HomePage() {
+  const { user } = useAuth();
+
+  const [wallets, setWallets] = useState<Wallet[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
+  const [isTxModalOpen, setIsTxModalOpen] = useState(false);
+
+  const { toastMessage, setToastMessage } = useToastMessage();
+
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribeWallets = subscribeToWallets(user.uid, (data) => {
+      setWallets(data);
+      setLoadingData(false);
+    });
+
+    const unsubscribeTransactions = subscribeToTransactions(
+      user.uid,
+      (data) => {
+        setTransactions(data);
+        setLoadingData(false);
+      },
+    );
+
+    return () => {
+      unsubscribeWallets();
+      unsubscribeTransactions();
+    };
+  }, [user]);
+
+  return (
+    <>
+      <main className="p-6 max-w-[1200px] w-full mx-auto space-y-10">
+        <Toast message={toastMessage} />
+
+        {loadingData ? (
+          <PageLoader message="Loading finance data..." />
+        ) : (
+          <>
+            <TotalBalanceCards wallets={wallets} />
+
+            <WalletsSection
+              wallets={wallets}
+              onOpenWalletModal={() => setIsWalletModalOpen(true)}
+            />
+
+            <SpendingChart transactions={transactions} />
+
+            <RecentActivity
+              transactions={transactions}
+              wallets={wallets}
+              onOpenTransactionModal={() => setIsTxModalOpen(true)}
+            />
+          </>
+        )}
+      </main>
+
+      <CreateWalletModal
+        isOpen={isWalletModalOpen}
+        onClose={() => setIsWalletModalOpen(false)}
+        onSuccess={setToastMessage}
+      />
+
+      <AddTransactionModal
+        isOpen={isTxModalOpen}
+        onClose={() => setIsTxModalOpen(false)}
+        onSuccess={setToastMessage}
+        wallets={wallets}
+      />
+    </>
+  );
+}
