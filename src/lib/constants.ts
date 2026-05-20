@@ -34,3 +34,8 @@ export const TX_CATEGORY_OPTIONS = [
 export const DEFAULT_CURRENCY = CURRENCY_OPTIONS[0];
 export const DEFAULT_WALLET_TYPE = WALLET_TYPE_OPTIONS[0];
 export const DEFAULT_TX_CATEGORY = TX_CATEGORY_OPTIONS[0];
+
+// Locales
+export const DATE_LOCALE = "en-UK";
+export const CURRENCY_LOCALE = "de-DE";
+
