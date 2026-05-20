@@ -1,0 +1,173 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+import { useAuth, useToastMessage } from "@/hooks";
+import { subscribeToTransactions, subscribeToWallets } from "@/lib/db";
+import { AppRoutes } from "@/lib/routes";
+import { Transaction, TransactionType, Wallet } from "@/types";
+
+import { AddTransactionModal } from "@/components/modals/add-transaction-modal";
+import { TransactionFilters } from "@/components/transactions/transaction-filters";
+import { TransactionList } from "@/components/transactions/transaction-list";
+import { Toast } from "@/components/ui/toast";
+
+export default function TransactionsPage() {
+  const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const walletIdParam = searchParams.get("wallet");
+
+  const [wallets, setWallets] = useState<Wallet[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+
+  const [isTxModalOpen, setIsTxModalOpen] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState<TransactionType | "all">("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+
+  const { toastMessage, setToastMessage } = useToastMessage();
+
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribeWallets = subscribeToWallets(user.uid, (data) => {
+      setWallets(data);
+      setLoadingData(false);
+    });
+
+    const unsubscribeTransactions = subscribeToTransactions(
+      user.uid,
+      (data) => {
+        setTransactions(data);
+        setLoadingData(false);
+      },
+    );
+
+    return () => {
+      unsubscribeWallets();
+      unsubscribeTransactions();
+    };
+  }, [user]);
+
+  const activeWallet = useMemo(() => {
+    if (!walletIdParam) return null;
+    return wallets.find((w) => w.id === walletIdParam) || null;
+  }, [walletIdParam, wallets]);
+
+  const clearWalletFilter = () => {
+    router.push(AppRoutes.TRANSACTIONS);
+  };
+
+  const filteredTransactions = useMemo(() => {
+    const fromTs = dateFrom ? new Date(dateFrom).setHours(0, 0, 0, 0) : null;
+    const toTs = dateTo ? new Date(dateTo).setHours(23, 59, 59, 999) : null;
+
+    return transactions.filter((tx) => {
+      if (walletIdParam && tx.walletId !== walletIdParam) return false;
+
+      if (filterType !== "all" && tx.type !== filterType) return false;
+      if (fromTs !== null && tx.date < fromTs) return false;
+      if (toTs !== null && tx.date > toTs) return false;
+
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.trim().toLowerCase();
+        const wallet = wallets.find((w) => w.id === tx.walletId);
+        return (
+          tx.note?.toLowerCase().includes(q) ||
+          tx.category?.toLowerCase().includes(q) ||
+          wallet?.name?.toLowerCase().includes(q)
+        );
+      }
+
+      return true;
+    });
+  }, [
+    transactions,
+    wallets,
+    filterType,
+    searchQuery,
+    dateFrom,
+    dateTo,
+    walletIdParam,
+  ]);
+
+  return (
+    <>
+      <Toast message={toastMessage} />
+
+      <div className="p-gutter max-w-[1200px] w-full mx-auto flex flex-col min-h-full">
+        <div className="mb-stack-lg flex flex-col gap-3 px-2 sm:px-0">
+          <div className="flex justify-between items-center">
+            <h2 className="font-sans text-[32px] font-normal tracking-tight text-on-surface">
+              Transactions
+            </h2>
+            {wallets.length > 0 && (
+              <button
+                onClick={() => setIsTxModalOpen(true)}
+                className="bg-primary hover:bg-primary-active text-white px-8 py-3 rounded-full font-sans text-[14px] font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center justify-center"
+              >
+                Add Transaction
+              </button>
+            )}
+          </div>
+
+          {activeWallet && (
+            <div className="flex items-center gap-2">
+              <span className="text-[14px] text-on-surface-variant">
+                Showing for
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-[13px] font-semibold">
+                {activeWallet.name}
+                <button
+                  onClick={clearWalletFilter}
+                  className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
+                  aria-label="Clear wallet filter"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-[24px] border border-outline-variant min-h-[600px] overflow-hidden shadow-sm mb-stack-lg flex flex-col">
+          <TransactionFilters
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            filterType={filterType}
+            onFilterTypeChange={setFilterType}
+            dateFrom={dateFrom}
+            onDateFromChange={setDateFrom}
+            dateTo={dateTo}
+            onDateToChange={setDateTo}
+          />
+
+          <div className="p-8 flex-1 flex flex-col">
+            <TransactionList
+              loading={loadingData}
+              transactions={transactions}
+              filteredTransactions={filteredTransactions}
+              wallets={wallets}
+              hasWallets={wallets.length > 0}
+              onAddTransaction={() => setIsTxModalOpen(true)}
+            />
+          </div>
+        </div>
+      </div>
+
+      <AddTransactionModal
+        isOpen={isTxModalOpen}
+        onClose={() => setIsTxModalOpen(false)}
+        onSuccess={(msg) => setToastMessage(msg)}
+        wallets={wallets}
+      />
+    </>
+  );
+}
