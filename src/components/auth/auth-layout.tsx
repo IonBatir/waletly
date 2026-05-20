@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Wallet } from "lucide-react";
+import Image from "next/image";
 
 import { AppRoutes } from "@/lib/routes";
 import { APP_NAME } from "@/lib/constants";
@@ -20,10 +20,13 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           href={AppRoutes.HOME}
           className="flex items-center gap-stack-xs hover:opacity-90 transition-opacity"
         >
-          <Wallet className="w-6 h-6 text-primary" />
-          <span className="font-sans font-bold text-[20px] leading-[24px] tracking-[-0.02em] text-on-surface">
-            {APP_NAME}
-          </span>
+          <Image
+            src="/icon.png"
+            alt={APP_NAME}
+            width={36}
+            height={36}
+            className="rounded-[6px] select-none"
+          />
         </Link>
       </header>
 

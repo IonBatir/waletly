@@ -2,6 +2,7 @@
 
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 import { useAuth } from "@/hooks";
@@ -15,13 +16,22 @@ export function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col justify-between flex-shrink-0 py-6 bg-surface-container-lowest w-64 border-r border-outline-variant">
       <div className="flex flex-col">
-        <div className="px-6 mb-10">
-          <h1 className="font-sans text-[20px] font-bold tracking-tight text-primary leading-6">
-            {APP_NAME}
-          </h1>
-          <p className="text-[12px] font-medium tracking-wide text-on-surface-variant/70 uppercase">
-            Premium Finance
-          </p>
+        <div className="px-6 mb-10 flex items-center gap-3">
+          <Image
+            src="/icon.png"
+            alt={APP_NAME}
+            width={32}
+            height={32}
+            className="rounded-[6px] select-none"
+          />
+          <div>
+            <h1 className="font-sans text-[20px] font-bold tracking-tight text-primary leading-6">
+              {APP_NAME}
+            </h1>
+            <p className="text-[12px] font-medium tracking-wide text-on-surface-variant/70 uppercase">
+              Premium Finance
+            </p>
+          </div>
         </div>
 
         <nav className="flex flex-col space-y-1">
