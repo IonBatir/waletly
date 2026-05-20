@@ -1,4 +1,11 @@
-import { addDoc, collection, doc, runTransaction } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  doc,
+  onSnapshot,
+  query,
+  runTransaction,
+} from "firebase/firestore";
 
 import { Transaction, TransactionType, Wallet } from "@/types";
 import { db } from "./firebase";
@@ -79,4 +86,55 @@ export async function addTransaction(
   });
 
   return txId;
+}
+
+export function subscribeToWallets(
+  userId: string,
+  onData: (wallets: Wallet[]) => void,
+): () => void {
+  const walletsQuery = query(
+    collection(db, USER_COLLECTION, userId, WALLETS_COLLECTION),
+  );
+  return onSnapshot(
+    walletsQuery,
+    (snapshot) => {
+      const list: Wallet[] = [];
+      snapshot.forEach((doc) => {
+        list.push({
+          id: doc.id,
+          ...(doc.data() as Omit<Wallet, "id">),
+        });
+      });
+      onData(list);
+    },
+    (error) => {
+      console.error("Error subscribing to wallets:", error);
+    },
+  );
+}
+
+export function subscribeToTransactions(
+  userId: string,
+  onData: (transactions: Transaction[]) => void,
+): () => void {
+  const txQuery = query(
+    collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
+  );
+  return onSnapshot(
+    txQuery,
+    (snapshot) => {
+      const list: Transaction[] = [];
+      snapshot.forEach((doc) => {
+        list.push({
+          id: doc.id,
+          ...(doc.data() as Omit<Transaction, "id">),
+        });
+      });
+      list.sort((a, b) => b.date - a.date);
+      onData(list);
+    },
+    (error) => {
+      console.error("Error subscribing to transactions:", error);
+    },
+  );
 }
