@@ -24,7 +24,7 @@ export function TabToggle<T extends string>({
           type="button"
           disabled={disabled}
           onClick={() => onChange(option.value)}
-          className={`flex-1 py-2 text-[13px] font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          className={`flex-1 px-4 py-2 text-[13px] font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             value === option.value
               ? "bg-white text-on-surface shadow-sm"
               : "text-on-surface-variant hover:text-on-surface"
