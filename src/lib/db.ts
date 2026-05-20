@@ -3,6 +3,10 @@ import { addDoc, collection, doc, runTransaction } from "firebase/firestore";
 import { Transaction, Wallet } from "@/types";
 import { db } from "./firebase";
 
+const USER_COLLECTION = "users";
+const WALLETS_COLLECTION = "wallets";
+const TRANSACTIONS_COLLECTION = "transactions";
+
 /**
  * Add a new wallet for a user in Firestore
  */
@@ -10,7 +14,12 @@ export async function addWallet(
   userId: string,
   walletData: Omit<Wallet, "id">,
 ): Promise<string> {
-  const walletsRef = collection(db, "users", userId, "wallets");
+  const walletsRef = collection(
+    db,
+    USER_COLLECTION,
+    userId,
+    WALLETS_COLLECTION,
+  );
   const docRef = await addDoc(walletsRef, {
     ...walletData,
     balance: Number(walletData.balance),
@@ -25,7 +34,13 @@ export async function addTransaction(
   userId: string,
   txData: Omit<Transaction, "id">,
 ): Promise<string> {
-  const walletDocRef = doc(db, "users", userId, "wallets", txData.walletId);
+  const walletDocRef = doc(
+    db,
+    USER_COLLECTION,
+    userId,
+    WALLETS_COLLECTION,
+    txData.walletId,
+  );
 
   // We run a Firestore transaction to ensure the balance updates atomically
   let txId = "";
@@ -48,7 +63,9 @@ export async function addTransaction(
     }
 
     // 2. Add the transaction document
-    const newTxDocRef = doc(collection(db, "users", userId, "transactions"));
+    const newTxDocRef = doc(
+      collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
+    );
     txId = newTxDocRef.id;
     firestoreTransaction.set(newTxDocRef, {
       ...txData,
