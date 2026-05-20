@@ -13,7 +13,7 @@ import { AuthButton } from "@/components/auth/auth-button";
 import { AuthCard } from "@/components/auth/auth-card";
 import { AuthInput } from "@/components/auth/auth-input";
 import { AuthLayout } from "@/components/auth/auth-layout";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/hooks";
 import { auth } from "@/lib/firebase";
 import { AppRoutes } from "@/lib/routes";
 
