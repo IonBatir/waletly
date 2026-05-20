@@ -78,15 +78,14 @@ service cloud.firestore {
 
 ## 4. Routes & Navigation
 
-| Route                           | Auth required | Purpose                          |
-| ------------------------------- | ------------- | -------------------------------- |
-| `/login`                        | No            | Sign in                          |
-| `/register`                     | No            | Create account                   |
-| `/` → redirects to `/dashboard` | —             | Root redirect                    |
-| `/dashboard`                    | Yes           | Totals by currency + wallet list |
-| `/wallets`                      | Yes           | All wallets, add new             |
-| `/transactions`                 | Yes           | All transactions, add new        |
-| `/wallets/[walletId]`           | Yes           | Single wallet's transactions     |
+| Route                 | Auth required | Purpose                          |
+| --------------------- | ------------- | -------------------------------- |
+| `/login`              | No            | Sign in                          |
+| `/register`           | No            | Create account                   |
+| `/`                   | Yes           | Totals by currency + wallet list |
+| `/wallets`            | Yes           | All wallets, add new             |
+| `/transactions`       | Yes           | All transactions, add new        |
+| `/wallets/[walletId]` | Yes           | Single wallet's transactions     |
 
 **Layout:** A persistent sidebar (desktop) / bottom tab bar (mobile) with Dashboard, Transactions, Wallets, plus a top bar with the user email and a sign-out button. Unauthenticated users get redirected to `/login`.
 
@@ -94,7 +93,7 @@ service cloud.firestore {
 
 ## 5. User Flows
 
-1. **First visit:** redirected to `/login`. Can switch to `/register` to create an account. On success → `/dashboard`.
+1. **First visit:** redirected to `/login`. Can switch to `/register` to create an account. On success → `/`.
 2. **Dashboard:** see total balance per currency (e.g. "USD: $4,210.50 • EUR: €1,180.00"). Below: cards for each wallet. Click a wallet card → `/wallets/[walletId]`.
 3. **Wallets page:** list of all wallets + "Add wallet" button → opens modal with form (name, type, currency, starting balance, color). Saving creates a Firestore doc.
 4. **Transactions page:** list of all transactions, newest first, with wallet name, amount (colored by type), category, date. "Add transaction" button → opens modal with form (wallet, type, amount, category, date, note). Saving creates a doc and updates the wallet's `balance`.
@@ -139,7 +138,7 @@ The design system is documented in **`DESIGN.md`** at the project root. That fil
     /register/page.tsx
   /(app)
     /layout.tsx              ← auth guard + sidebar nav
-    /dashboard/page.tsx
+    /page.tsx                ← dashboard (home)
     /transactions/page.tsx
     /wallets/page.tsx
     /wallets/[walletId]/page.tsx
