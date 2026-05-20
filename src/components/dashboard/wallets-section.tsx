@@ -1,5 +1,7 @@
 import { Plus, Wallet as WalletIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 
+import { AppRoutes } from "@/lib/routes";
 import { formatCurrency } from "@/lib/utils";
 import { Wallet } from "@/types";
 
@@ -12,6 +14,8 @@ export function WalletsSection({
   wallets,
   onOpenWalletModal,
 }: WalletsSectionProps) {
+  const router = useRouter();
+
   return (
     <section className="space-y-6">
       <div className="flex justify-between items-end">
@@ -61,7 +65,10 @@ export function WalletsSection({
           {wallets.map((wallet) => (
             <div
               key={wallet.id}
-              className="bg-surface-container-lowest border border-outline-variant rounded-[24px] relative overflow-hidden transition-all hover:scale-[1.01] hover:border-primary duration-300"
+              className="bg-surface-container-lowest border border-outline-variant rounded-[24px] relative overflow-hidden transition-all hover:scale-[1.01] hover:border-primary duration-300 cursor-pointer"
+              onClick={() => {
+                router.push(`${AppRoutes.TRANSACTIONS}?wallet=${wallet.id}`);
+              }}
             >
               <div
                 className="h-1.5 w-full absolute top-0 left-0"
