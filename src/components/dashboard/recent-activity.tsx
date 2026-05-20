@@ -1,6 +1,10 @@
 import { Plus, ReceiptText } from "lucide-react";
 
-import { formatTransactionDate, getCategoryIcon } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatTransactionDate,
+  getCategoryIcon,
+} from "@/lib/utils";
 import { Transaction, TransactionType, Wallet } from "@/types";
 
 const CategoryIcon = ({ category }: { category: string }) => {
@@ -11,14 +15,12 @@ const CategoryIcon = ({ category }: { category: string }) => {
 interface RecentActivityProps {
   transactions: Transaction[];
   wallets: Wallet[];
-  formatCurrency: (val: number, currency: string) => string;
   onOpenTransactionModal: () => void;
 }
 
 export function RecentActivity({
   transactions,
   wallets,
-  formatCurrency,
   onOpenTransactionModal,
 }: RecentActivityProps) {
   return (

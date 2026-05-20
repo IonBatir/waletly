@@ -1,17 +1,13 @@
+import { formatCurrency } from "@/lib/utils";
 import { MonthlySpendingEntry } from "./compute-monthly-spending";
 import { getCurrencyTheme } from "./theme";
 
 interface MonthColumnProps {
   monthData: MonthlySpendingEntry;
   maxSpending: number;
-  formatCurrency: (val: number, currency: string) => string;
 }
 
-export function MonthColumn({
-  monthData,
-  maxSpending,
-  formatCurrency,
-}: MonthColumnProps) {
+export function MonthColumn({ monthData, maxSpending }: MonthColumnProps) {
   return (
     <div className="flex-1 flex flex-col items-center">
       <div className="w-full bg-surface-container/20 rounded-xl h-44 flex items-end justify-center gap-1.5 px-2 overflow-visible relative group">

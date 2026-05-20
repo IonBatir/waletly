@@ -12,13 +12,9 @@ import { Timeframe, TimeframeSelector } from "./timeframe-selector";
 
 interface SpendingChartProps {
   transactions: Transaction[];
-  formatCurrency: (val: number, currency: string) => string;
 }
 
-export function SpendingChart({
-  transactions,
-  formatCurrency,
-}: SpendingChartProps) {
+export function SpendingChart({ transactions }: SpendingChartProps) {
   const [timeframe, setTimeframe] = useState<Timeframe>(Timeframe.SIX_MONTHS);
 
   const expenseTransactions = useMemo(
@@ -69,7 +65,6 @@ export function SpendingChart({
               key={monthData.name}
               monthData={monthData}
               maxSpending={maxSpending}
-              formatCurrency={formatCurrency}
             />
           ))}
         </div>

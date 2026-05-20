@@ -1,16 +1,15 @@
-import React from "react";
 import { Plus, Wallet as WalletIcon } from "lucide-react";
+
+import { formatCurrency } from "@/lib/utils";
 import { Wallet } from "@/types";
 
 interface WalletsSectionProps {
   wallets: Wallet[];
-  formatCurrency: (val: number, currency: string) => string;
   onOpenWalletModal: () => void;
 }
 
 export function WalletsSection({
   wallets,
-  formatCurrency,
   onOpenWalletModal,
 }: WalletsSectionProps) {
   return (
@@ -45,7 +44,8 @@ export function WalletsSection({
             No wallets yet
           </h3>
           <p className="text-[14px] text-on-surface-variant max-w-[320px] mt-1 mb-6">
-            Create your first wallet to start tracking assets and adding transactions.
+            Create your first wallet to start tracking assets and adding
+            transactions.
           </p>
           <button
             onClick={onOpenWalletModal}
