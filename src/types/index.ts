@@ -13,12 +13,11 @@ export interface Wallet {
 export interface Transaction {
   id: string;
   category: string; // e.g. "Shopping", "Income", "Food & Drink", "Transport", "Housing", "Entertainment"
-  description: string;
+  note: string;
   amount: number;
   currency: string;
   date: Timestamp;
   walletId: string;
-  walletName?: string;
   type: "income" | "expense" | "transfer";
   createdAt?: Timestamp;
 }
