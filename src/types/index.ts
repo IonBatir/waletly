@@ -17,10 +17,3 @@ export interface Transaction {
   walletId: string;
   type: "income" | "expense" | "transfer";
 }
-
-export enum Timeframe {
-  THREE_MONTHS = "3M",
-  SIX_MONTHS = "6M",
-  ONE_YEAR = "1Y",
-}
-
