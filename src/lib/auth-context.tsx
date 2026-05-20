@@ -8,18 +8,22 @@ import {
   GoogleAuthProvider,
   signOut as firebaseSignOut,
 } from "firebase/auth";
+import { useRouter } from "next/navigation";
 import { auth } from "./firebase";
+import { AppRoutes } from "./routes";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  handleSignOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -51,6 +55,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      router.push(AppRoutes.LOGIN);
+    } catch (error) {
+      console.error("Sign out failed:", error);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -58,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         signInWithGoogle,
         signOut,
+        handleSignOut,
       }}
     >
       {children}
