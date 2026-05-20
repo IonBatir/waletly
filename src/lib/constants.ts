@@ -18,15 +18,16 @@ export const WALLET_TYPE_OPTIONS = [
   "Investment",
 ];
 export const TX_CATEGORY_OPTIONS = [
-  "Shopping",
   "Groceries",
-  "Parking",
   "Food & Drink",
-  "Transport",
-  "Housing",
-  "Entertainment",
-  "Groceries",
-  "Auto",
+  "Shopping",
+  "Transportation",
+  "Housing & Utilities",
+  "Entertainment & Leisure",
+  "Health & Wellness",
+  "Travel & Lodging",
+  "Salary & Income",
+  "Others",
 ];
 
 // Default configuration values
