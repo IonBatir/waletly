@@ -11,8 +11,8 @@ import {
   Utensils,
 } from "lucide-react";
 
+import { TransactionCategory, TransactionType, WalletType } from "@/types";
 import { CURRENCY_LOCALE, DATE_LOCALE } from "./constants";
-import { TransactionCategory, TransactionType } from "@/types";
 
 export function formatTransactionDate(dateVal: number): string {
   if (!dateVal) return "";
@@ -122,4 +122,21 @@ export function generateRandomColor(): string {
   const l = randomInt(40, 90);
 
   return `hsl(${h},${s}%,${l}%)`;
+}
+
+export function getTypeBadgeClasses(type: string): string {
+  switch (type) {
+    case WalletType.BANK:
+      return "bg-blue-100 text-blue-800";
+    case WalletType.SAVINGS:
+      return "bg-amber-100 text-amber-800";
+    case WalletType.CREDIT:
+      return "bg-surface-container-highest text-on-surface-variant";
+    case WalletType.CASH:
+      return "bg-green-100 text-green-800";
+    case WalletType.INVESTMENT:
+      return "bg-purple-100 text-purple-800";
+    default:
+      return "bg-surface-container text-on-surface-variant";
+  }
 }
