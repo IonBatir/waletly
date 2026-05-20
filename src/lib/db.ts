@@ -1,10 +1,4 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  runTransaction,
-  serverTimestamp,
-} from "firebase/firestore";
+import { addDoc, collection, doc, runTransaction } from "firebase/firestore";
 
 import { Transaction, Wallet } from "@/types";
 import { db } from "./firebase";
@@ -20,7 +14,6 @@ export async function addWallet(
   const docRef = await addDoc(walletsRef, {
     ...walletData,
     balance: Number(walletData.balance),
-    createdAt: serverTimestamp(),
   });
   return docRef.id;
 }
@@ -63,7 +56,6 @@ export async function addTransaction(
     firestoreTransaction.set(newTxDocRef, {
       ...txData,
       amount: txAmount,
-      createdAt: serverTimestamp(),
     });
 
     // 3. Update the wallet balance

@@ -1,5 +1,3 @@
-import { Timestamp } from "firebase/firestore";
-
 export interface Wallet {
   id: string;
   name: string;
@@ -7,7 +5,6 @@ export interface Wallet {
   balance: number;
   currency: string; // e.g. "USD", "EUR", "CHF", "GBP"
   color: string; // e.g. "primary", "teal", "orange", "green", "purple"
-  createdAt?: Timestamp;
 }
 
 export interface Transaction {
@@ -16,8 +13,7 @@ export interface Transaction {
   note: string;
   amount: number;
   currency: string;
-  date: Timestamp;
+  date: number;
   walletId: string;
   type: "income" | "expense" | "transfer";
-  createdAt?: Timestamp;
 }
