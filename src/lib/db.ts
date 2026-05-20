@@ -1,6 +1,6 @@
 import { addDoc, collection, doc, runTransaction } from "firebase/firestore";
 
-import { Transaction, Wallet } from "@/types";
+import { Transaction, TransactionType, Wallet } from "@/types";
 import { db } from "./firebase";
 
 const USER_COLLECTION = "users";
@@ -56,9 +56,9 @@ export async function addTransaction(
     let newBalance = currentBalance;
 
     // Adjust balance depending on transaction type
-    if (txData.type === "expense" || txData.type === "transfer") {
+    if (txData.type === TransactionType.EXPENSE) {
       newBalance = currentBalance - txAmount;
-    } else if (txData.type === "income") {
+    } else if (txData.type === TransactionType.INCOME) {
       newBalance = currentBalance + txAmount;
     }
 
