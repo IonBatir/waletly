@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { z } from "zod";
 
 import { useAuth } from "@/hooks";
@@ -67,11 +67,7 @@ export function AddTransactionModal({
   }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (wallets.length > 0 && !formData.walletId) {
-      setFormData((prev) => ({ ...prev, walletId: wallets[0].id }));
-    }
-  }, [wallets, formData.walletId]);
+  const walletId = formData.walletId || wallets[0]?.id || "";
 
   const handleChange = (
     field: keyof typeof INITIAL_FORM_STATE,
@@ -95,7 +91,10 @@ export function AddTransactionModal({
       return;
     }
 
-    const validation = transactionSchema.safeParse(formData);
+    const validation = transactionSchema.safeParse({
+      ...formData,
+      walletId,
+    });
     if (!validation.success) {
       const fieldErrors: typeof errors = {};
       validation.error.issues.forEach((issue) => {
@@ -168,7 +167,7 @@ export function AddTransactionModal({
 
         <Select
           label="Target Wallet"
-          value={formData.walletId}
+          value={walletId}
           onChange={(e) => handleChange("walletId", e.target.value)}
           options={wallets.map((w) => ({
             value: w.id,
