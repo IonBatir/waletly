@@ -13,9 +13,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="flex-grow flex flex-col justify-between min-h-screen bg-surface-soft antialiased text-on-surface">
-      {/* Header Section */}
-      <header className="flex justify-center items-center w-full px-gutter py-stack-lg bg-transparent">
+    <div className="flex-grow flex flex-col justify-between h-screen overflow-y-auto bg-surface-soft antialiased text-on-surface">
+      <header className="flex justify-center items-center w-full px-gutter pt-stack-lg bg-transparent">
         <Link
           href={AppRoutes.HOME}
           className="flex items-center gap-stack-xs hover:opacity-90 transition-opacity"
@@ -23,8 +22,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           <Image
             src="/icon.png"
             alt={APP_NAME}
-            width={36}
-            height={36}
+            width={64}
+            height={64}
             className="rounded-[6px] select-none"
           />
         </Link>
