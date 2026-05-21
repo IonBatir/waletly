@@ -66,7 +66,7 @@ export function MonthlySpendingOverview({
 
   return (
     <section className="bg-surface-container-lowest border border-outline-variant rounded-[24px] p-6 flex flex-col justify-between mb-8 group hover:border-primary/40 transition-all duration-300">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-2">
         <div>
           <h3 className="text-[16px] font-bold text-on-surface">
             Monthly Spending
@@ -116,7 +116,7 @@ export function MonthlySpendingOverview({
             </span>
           </div>
 
-          <div className="flex-grow space-y-4 max-h-[300px] overflow-y-auto pr-2">
+          <div className="flex-grow space-y-4 pr-2">
             {categoryBreakdown.map((item) => (
               <CategoryBar
                 key={item.category}
