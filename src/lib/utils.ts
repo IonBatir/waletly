@@ -26,7 +26,8 @@ export function formatTransactionDate(dateVal: number): string {
 export function formatCurrency(val: number, currency: string): string {
   return new Intl.NumberFormat(CURRENCY_LOCALE, {
     style: "currency",
-    currency: currency,
+    currency,
+    maximumFractionDigits: 0,
   }).format(val);
 }
 
