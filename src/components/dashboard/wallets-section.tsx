@@ -32,8 +32,7 @@ export function WalletsSection({
             onClick={onOpenWalletModal}
             className="bg-primary hover:bg-primary-active text-white h-12 px-6 rounded-full font-sans text-[14px] font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-sm active:scale-95"
           >
-            <Plus className="w-4.5 h-4.5" />
-            Create Wallet
+            <Plus className="w-5 h-5" />
           </button>
         </div>
       </div>

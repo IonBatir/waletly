@@ -42,7 +42,6 @@ export function RecentActivity({
               className="bg-surface-container hover:bg-surface-container-high text-on-surface h-10 px-5 rounded-full font-sans text-[12px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <Plus className="w-4 h-4" />
-              Add Transaction
             </button>
           )}
         </div>

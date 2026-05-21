@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -113,7 +113,7 @@ export default function TransactionsPage() {
                 onClick={() => setIsTxModalOpen(true)}
                 className="bg-primary hover:bg-primary-active text-white px-8 py-3 rounded-full font-sans text-[14px] font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center justify-center"
               >
-                Add Transaction
+                <Plus className="w-5 h-5" />
               </button>
             )}
           </div>
