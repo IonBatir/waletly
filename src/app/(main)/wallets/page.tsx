@@ -1,6 +1,5 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useAuth, useToastMessage } from "@/hooks";
@@ -39,7 +38,6 @@ export default function WalletsPage() {
       <Toast message={toastMessage} />
 
       <div className="p-gutter max-w-[1200px] w-full mx-auto flex flex-col min-h-full">
-        {/* Page Header */}
         <div className="flex justify-between items-end mb-stack-lg">
           <div>
             <h1 className="font-sans text-[32px] font-normal tracking-tight text-on-surface leading-[40px]">
@@ -49,13 +47,6 @@ export default function WalletsPage() {
               Manage your liquidity and accounts across institutions.
             </p>
           </div>
-          <button
-            onClick={() => setIsWalletModalOpen(true)}
-            className="bg-primary-container text-white px-8 py-3 rounded-full font-sans text-[14px] font-medium hover:bg-primary transition-all duration-200 h-[48px] min-w-[140px] flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-          >
-            <Plus className="w-5 h-5" />
-            Add Wallet
-          </button>
         </div>
 
         {loadingData ? (
