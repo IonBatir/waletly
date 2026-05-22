@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "firebase deploy --only hosting"
+    "deploy": "next build && npx -y firebase-tools@latest deploy --only hosting"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
