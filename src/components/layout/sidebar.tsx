@@ -29,7 +29,7 @@ export function Sidebar() {
               {APP_NAME}
             </h1>
             <p className="text-[12px] font-medium tracking-wide text-on-surface-variant/70 uppercase">
-              Premium Finance
+              Personal Finance
             </p>
           </div>
         </div>
