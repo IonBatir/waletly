@@ -1,4 +1,4 @@
-import { Transaction } from "@/types";
+import { Transaction, TransactionCategory, TransactionType } from "@/types";
 import { DATE_LOCALE } from "@/lib/constants";
 
 export interface MonthOption {
@@ -20,7 +20,9 @@ export interface MonthSpendingSummary {
 }
 
 export function getAvailableMonths(transactions: Transaction[]): MonthOption[] {
-  const expenseTransactions = transactions.filter((t) => t.type === "expense");
+  const expenseTransactions = transactions.filter(
+    (t) => t.type === TransactionType.EXPENSE && t.category !== TransactionCategory.TRANSFER,
+  );
   const monthMap = new Map<string, MonthOption>();
 
   const now = new Date();
@@ -57,7 +59,10 @@ export function getAvailableMonths(transactions: Transaction[]): MonthOption[] {
 
 export function getAvailableCurrencies(transactions: Transaction[]): string[] {
   const currencies = transactions
-    .filter((t) => t.type === "expense")
+    .filter(
+      (t) =>
+        t.type === TransactionType.EXPENSE && t.category !== TransactionCategory.TRANSFER,
+    )
     .map((t) => t.currency);
   return Array.from(new Set(currencies)).sort();
 }
@@ -74,7 +79,8 @@ export function computeMonthSpending(
   const filtered = transactions.filter((t) => {
     const d = new Date(t.date);
     return (
-      t.type === "expense" &&
+      t.type === TransactionType.EXPENSE &&
+      t.category !== TransactionCategory.TRANSFER &&
       d.getFullYear() === targetYear &&
       d.getMonth() === targetMonth &&
       t.currency === selectedCurrency

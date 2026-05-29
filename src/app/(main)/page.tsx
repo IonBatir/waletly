@@ -12,6 +12,7 @@ import { TotalBalanceCards } from "@/components/dashboard/total-balance-cards";
 import { WalletsSection } from "@/components/dashboard/wallets-section";
 import { AddTransactionModal } from "@/components/modals/add-transaction-modal";
 import { CreateWalletModal } from "@/components/modals/create-wallet-modal";
+import { TransferModal } from "@/components/modals/transfer-modal";
 import { PageLoader } from "@/components/ui/page-loader";
 import { Toast } from "@/components/ui/toast";
 
@@ -24,6 +25,7 @@ export default function HomePage() {
 
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
 
   const { toastMessage, setToastMessage } = useToastMessage();
 
@@ -71,6 +73,7 @@ export default function HomePage() {
               transactions={transactions}
               wallets={wallets}
               onOpenTransactionModal={() => setIsTxModalOpen(true)}
+              onOpenTransferModal={() => setIsTransferModalOpen(true)}
             />
           </>
         )}
@@ -85,6 +88,13 @@ export default function HomePage() {
       <AddTransactionModal
         isOpen={isTxModalOpen}
         onClose={() => setIsTxModalOpen(false)}
+        onSuccess={setToastMessage}
+        wallets={wallets}
+      />
+
+      <TransferModal
+        isOpen={isTransferModalOpen}
+        onClose={() => setIsTransferModalOpen(false)}
         onSuccess={setToastMessage}
         wallets={wallets}
       />

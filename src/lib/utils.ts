@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Car,
   CircleDollarSign,
   Film,
@@ -51,6 +52,8 @@ export function getCategoryIcon(category: string) {
       return Plane;
     case TransactionCategory.SALARY_INCOME:
       return CircleDollarSign;
+    case TransactionCategory.TRANSFER:
+      return ArrowLeftRight;
     default:
       return ReceiptText;
   }
@@ -80,6 +83,8 @@ export function getCategoryColorClass(
       return "bg-red-500/10 text-red-600";
     case TransactionCategory.TRAVEL_LODGING:
       return "bg-indigo-500/10 text-indigo-600";
+    case TransactionCategory.TRANSFER:
+      return "bg-blue-500/10 text-blue-600";
     default:
       return "bg-gray-500/10 text-gray-600";
   }

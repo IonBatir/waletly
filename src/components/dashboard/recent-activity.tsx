@@ -1,4 +1,4 @@
-import { Plus, ReceiptText } from "lucide-react";
+import { ArrowLeftRight, Plus, ReceiptText } from "lucide-react";
 
 import {
   formatCurrency,
@@ -17,12 +17,14 @@ interface RecentActivityProps {
   transactions: Transaction[];
   wallets: Wallet[];
   onOpenTransactionModal: () => void;
+  onOpenTransferModal: () => void;
 }
 
 export function RecentActivity({
   transactions,
   wallets,
   onOpenTransactionModal,
+  onOpenTransferModal,
 }: RecentActivityProps) {
   return (
     <section className="bg-surface-container-lowest border border-outline-variant rounded-[24px] overflow-hidden">
@@ -37,12 +39,26 @@ export function RecentActivity({
         </div>
         <div className="flex gap-2">
           {wallets.length > 0 && (
-            <button
-              onClick={onOpenTransactionModal}
-              className="bg-surface-container hover:bg-surface-container-high text-on-surface h-10 px-5 rounded-full font-sans text-[12px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
+            <>
+              {wallets.length > 1 && (
+                <button
+                  onClick={onOpenTransferModal}
+                  className="bg-surface-container hover:bg-surface-container-high text-on-surface h-10 px-4 rounded-full font-sans text-[12px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+                  title="Transfer Funds"
+                >
+                  <ArrowLeftRight className="w-4 h-4" />
+                  <span className="hidden sm:inline">Transfer</span>
+                </button>
+              )}
+              <button
+                onClick={onOpenTransactionModal}
+                className="bg-surface-container hover:bg-surface-container-high text-on-surface h-10 px-4 rounded-full font-sans text-[12px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
+                title="Add Transaction"
+              >
+                <Plus className="w-4 h-4" />
+                <span className="hidden sm:inline">Add Transaction</span>
+              </button>
+            </>
           )}
         </div>
       </div>

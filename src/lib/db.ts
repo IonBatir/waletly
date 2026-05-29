@@ -7,7 +7,12 @@ import {
   runTransaction,
 } from "firebase/firestore";
 
-import { Transaction, TransactionType, Wallet } from "@/types";
+import {
+  Transaction,
+  TransactionCategory,
+  TransactionType,
+  Wallet,
+} from "@/types";
 import { db } from "./firebase";
 
 const USER_COLLECTION = "users";
@@ -75,6 +80,102 @@ export async function addTransaction(
   });
 
   return txId;
+}
+
+export async function transferFunds(
+  userId: string,
+  sourceWalletId: string,
+  destinationWalletId: string,
+  amount: number,
+  note?: string,
+  date?: number,
+): Promise<{ sourceTxId: string; destTxId: string }> {
+  const sourceWalletRef = doc(
+    db,
+    USER_COLLECTION,
+    userId,
+    WALLETS_COLLECTION,
+    sourceWalletId,
+  );
+  const destWalletRef = doc(
+    db,
+    USER_COLLECTION,
+    userId,
+    WALLETS_COLLECTION,
+    destinationWalletId,
+  );
+
+  let sourceTxId = "";
+  let destTxId = "";
+
+  await runTransaction(db, async (firestoreTransaction) => {
+    const sourceDoc = await firestoreTransaction.get(sourceWalletRef);
+    const destDoc = await firestoreTransaction.get(destWalletRef);
+
+    if (!sourceDoc.exists()) {
+      throw new Error("Source wallet does not exist!");
+    }
+    if (!destDoc.exists()) {
+      throw new Error("Destination wallet does not exist!");
+    }
+
+    const sourceData = sourceDoc.data();
+    const destData = destDoc.data();
+
+    if (sourceData.currency !== destData.currency) {
+      throw new Error("Wallets must have the same currency!");
+    }
+
+    const currentSourceBalance = Number(sourceData.balance || 0);
+    const currentDestBalance = Number(destData.balance || 0);
+    const transferAmount = Math.abs(Number(amount));
+
+    if (currentSourceBalance < transferAmount) {
+      throw new Error("Insufficient funds in the source wallet!");
+    }
+
+    const newSourceBalance = currentSourceBalance - transferAmount;
+    const newDestBalance = currentDestBalance + transferAmount;
+
+    const txDate = date || Date.now();
+
+    const sourceTxDocRef = doc(
+      collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
+    );
+    sourceTxId = sourceTxDocRef.id;
+    firestoreTransaction.set(sourceTxDocRef, {
+      type: TransactionType.EXPENSE,
+      category: TransactionCategory.TRANSFER,
+      amount: transferAmount,
+      currency: sourceData.currency,
+      walletId: sourceWalletId,
+      note: note?.trim() || `Transfer to ${destData.name}`,
+      date: txDate,
+    });
+
+    const destTxDocRef = doc(
+      collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
+    );
+    destTxId = destTxDocRef.id;
+    firestoreTransaction.set(destTxDocRef, {
+      type: TransactionType.INCOME,
+      category: TransactionCategory.TRANSFER,
+      amount: transferAmount,
+      currency: destData.currency,
+      walletId: destinationWalletId,
+      note: note?.trim() || `Transfer from ${sourceData.name}`,
+      date: txDate,
+    });
+
+    firestoreTransaction.update(sourceWalletRef, {
+      balance: newSourceBalance,
+    });
+    firestoreTransaction.update(destWalletRef, {
+      balance: newDestBalance,
+    });
+  });
+
+  return { sourceTxId, destTxId };
 }
 
 export function subscribeToWallets(

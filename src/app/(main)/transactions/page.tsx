@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { ArrowLeftRight, Plus, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -10,6 +10,7 @@ import { AppRoutes } from "@/lib/routes";
 import { Transaction, TransactionType, Wallet } from "@/types";
 
 import { AddTransactionModal } from "@/components/modals/add-transaction-modal";
+import { TransferModal } from "@/components/modals/transfer-modal";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { Toast } from "@/components/ui/toast";
@@ -26,6 +27,7 @@ export default function TransactionsPage() {
   const [loadingData, setLoadingData] = useState(true);
 
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<TransactionType | "all">("all");
@@ -109,12 +111,26 @@ export default function TransactionsPage() {
               Transactions
             </h2>
             {wallets.length > 0 && (
-              <button
-                onClick={() => setIsTxModalOpen(true)}
-                className="bg-primary hover:bg-primary-active text-white px-8 py-3 rounded-full font-sans text-[14px] font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center justify-center"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
+              <div className="flex gap-2">
+                {wallets.length > 1 && (
+                  <button
+                    onClick={() => setIsTransferModalOpen(true)}
+                    className="bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface px-5 h-12 rounded-full font-sans text-[14px] font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5 justify-center"
+                    title="Transfer Funds"
+                  >
+                    <ArrowLeftRight className="w-4 h-4" />
+                    <span className="hidden sm:inline">Transfer</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsTxModalOpen(true)}
+                  className="bg-primary hover:bg-primary-active text-white px-5 h-12 rounded-full font-sans text-[14px] font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center gap-1.5 justify-center"
+                  title="Add Transaction"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span className="hidden sm:inline">Add Transaction</span>
+                </button>
+              </div>
             )}
           </div>
 
@@ -165,6 +181,13 @@ export default function TransactionsPage() {
       <AddTransactionModal
         isOpen={isTxModalOpen}
         onClose={() => setIsTxModalOpen(false)}
+        onSuccess={(msg) => setToastMessage(msg)}
+        wallets={wallets}
+      />
+
+      <TransferModal
+        isOpen={isTransferModalOpen}
+        onClose={() => setIsTransferModalOpen(false)}
         onSuccess={(msg) => setToastMessage(msg)}
         wallets={wallets}
       />

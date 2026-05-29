@@ -33,6 +33,8 @@ function getCategoryBarColor(category: string): string {
       return "bg-indigo-500";
     case TransactionCategory.OTHERS:
       return "bg-amber-500";
+    case TransactionCategory.TRANSFER:
+      return "bg-blue-500";
     default:
       return "bg-outline";
   }

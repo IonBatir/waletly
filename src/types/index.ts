@@ -28,6 +28,7 @@ export enum TransactionCategory {
   HEALTH_WELLNESS = "Health & Wellness",
   TRAVEL_LODGING = "Travel & Lodging",
   SALARY_INCOME = "Salary & Income",
+  TRANSFER = "Transfer",
   OTHERS = "Others",
 }
 
