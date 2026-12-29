@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useAuth, useToastMessage } from "@/hooks";
 import { subscribeToTransactions, subscribeToWallets } from "@/lib/db";
+import { filterTransactions } from "@/lib/filter-transactions";
 import { AppRoutes } from "@/lib/routes";
 import { Transaction, TransactionType, Wallet } from "@/types";
 
@@ -15,6 +16,9 @@ import { TransactionFilters } from "@/components/transactions/transaction-filter
 import { TransactionList } from "@/components/transactions/transaction-list";
 import { Toast } from "@/components/ui/toast";
 
+const NO_WALLETS: Wallet[] = [];
+const NO_TRANSACTIONS: Transaction[] = [];
+
 export default function TransactionsPage() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
@@ -22,9 +26,13 @@ export default function TransactionsPage() {
 
   const walletIdParam = searchParams.get("wallet");
 
-  const [wallets, setWallets] = useState<Wallet[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
+  const [walletData, setWalletData] = useState<Wallet[] | null>(null);
+  const [transactionData, setTransactionData] = useState<Transaction[] | null>(
+    null,
+  );
+  const wallets = walletData ?? NO_WALLETS;
+  const transactions = transactionData ?? NO_TRANSACTIONS;
+  const loadingData = !walletData || !transactionData;
 
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
@@ -39,17 +47,11 @@ export default function TransactionsPage() {
   useEffect(() => {
     if (!user) return;
 
-    const unsubscribeWallets = subscribeToWallets(user.uid, (data) => {
-      setWallets(data);
-      setLoadingData(false);
-    });
+    const unsubscribeWallets = subscribeToWallets(user.uid, setWalletData);
 
     const unsubscribeTransactions = subscribeToTransactions(
       user.uid,
-      (data) => {
-        setTransactions(data);
-        setLoadingData(false);
-      },
+      setTransactionData,
     );
 
     return () => {
@@ -68,27 +70,12 @@ export default function TransactionsPage() {
   };
 
   const filteredTransactions = useMemo(() => {
-    const fromTs = dateFrom ? new Date(dateFrom).setHours(0, 0, 0, 0) : null;
-    const toTs = dateTo ? new Date(dateTo).setHours(23, 59, 59, 999) : null;
-
-    return transactions.filter((tx) => {
-      if (walletIdParam && tx.walletId !== walletIdParam) return false;
-
-      if (filterType !== "all" && tx.type !== filterType) return false;
-      if (fromTs !== null && tx.date < fromTs) return false;
-      if (toTs !== null && tx.date > toTs) return false;
-
-      if (searchQuery.trim() !== "") {
-        const q = searchQuery.trim().toLowerCase();
-        const wallet = wallets.find((w) => w.id === tx.walletId);
-        return (
-          tx.note?.toLowerCase().includes(q) ||
-          tx.category?.toLowerCase().includes(q) ||
-          wallet?.name?.toLowerCase().includes(q)
-        );
-      }
-
-      return true;
+    return filterTransactions(transactions, wallets, {
+      walletId: walletIdParam,
+      type: filterType,
+      dateFrom,
+      dateTo,
+      search: searchQuery,
     });
   }, [
     transactions,

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { z } from "zod";
 
 import { useAuth } from "@/hooks";
+import { startOfDay, toDateInputValue } from "@/lib/dates";
 import { transferFunds } from "@/lib/db";
 import { Wallet } from "@/types";
 
@@ -36,13 +37,13 @@ const transferSchema = z.object({
   note: z.string().optional(),
 });
 
-const INITIAL_FORM_STATE = {
+const getInitialFormState = () => ({
   sourceWalletId: "",
   destinationWalletId: "",
   amount: "",
-  date: new Date().toISOString().split("T")[0],
+  date: toDateInputValue(),
   note: "",
-};
+});
 
 export function TransferModal({
   isOpen,
@@ -52,7 +53,7 @@ export function TransferModal({
 }: TransferModalProps) {
   const { user } = useAuth();
 
-  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [formData, setFormData] = useState(getInitialFormState);
   const [errors, setErrors] = useState<{
     sourceWalletId?: string;
     destinationWalletId?: string;
@@ -98,7 +99,7 @@ export function TransferModal({
   };
 
   const handleChange = (
-    field: keyof typeof INITIAL_FORM_STATE,
+    field: keyof ReturnType<typeof getInitialFormState>,
     value: string,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -111,13 +112,7 @@ export function TransferModal({
   };
 
   const handleClose = () => {
-    setFormData({
-      sourceWalletId: "",
-      destinationWalletId: "",
-      amount: "",
-      date: new Date().toISOString().split("T")[0],
-      note: "",
-    });
+    setFormData(getInitialFormState());
     setErrors({});
     onClose();
   };
@@ -183,7 +178,7 @@ export function TransferModal({
         parsedData.destinationWalletId,
         amountNum,
         parsedData.note?.trim(),
-        new Date(parsedData.date + "T00:00:00").getTime(),
+        startOfDay(parsedData.date),
       );
 
       onSuccess("Transfer completed successfully!");

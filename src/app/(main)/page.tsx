@@ -16,12 +16,19 @@ import { TransferModal } from "@/components/modals/transfer-modal";
 import { PageLoader } from "@/components/ui/page-loader";
 import { Toast } from "@/components/ui/toast";
 
+const NO_WALLETS: Wallet[] = [];
+const NO_TRANSACTIONS: Transaction[] = [];
+
 export default function HomePage() {
   const { user } = useAuth();
 
-  const [wallets, setWallets] = useState<Wallet[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
+  const [walletData, setWalletData] = useState<Wallet[] | null>(null);
+  const [transactionData, setTransactionData] = useState<Transaction[] | null>(
+    null,
+  );
+  const wallets = walletData ?? NO_WALLETS;
+  const transactions = transactionData ?? NO_TRANSACTIONS;
+  const loadingData = !walletData || !transactionData;
 
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
@@ -32,17 +39,11 @@ export default function HomePage() {
   useEffect(() => {
     if (!user) return;
 
-    const unsubscribeWallets = subscribeToWallets(user.uid, (data) => {
-      setWallets(data);
-      setLoadingData(false);
-    });
+    const unsubscribeWallets = subscribeToWallets(user.uid, setWalletData);
 
     const unsubscribeTransactions = subscribeToTransactions(
       user.uid,
-      (data) => {
-        setTransactions(data);
-        setLoadingData(false);
-      },
+      setTransactionData,
     );
 
     return () => {
