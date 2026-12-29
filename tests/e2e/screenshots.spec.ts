@@ -13,19 +13,18 @@ const WALLETS = {
   everyday: ["Everyday", "Bank", "CHF", 4820.35, "#2563eb"],
   savings: ["Rainy day", "Savings", "CHF", 12400, "#f59e0b"],
   euros: ["Travel", "Bank", "EUR", 1360.8, "#10b981"],
-  cash: ["Pocket money", "Cash", "CHF", 85.5, "#8b5cf6"],
 } as const;
 
 const TRANSACTIONS = [
   ["expense", "Groceries", 64.2, "CHF", "everyday", "Weekly shop", 0],
-  ["expense", "Food & Drink", 9.5, "CHF", "cash", "Coffee and cake", 0],
+  ["expense", "Food & Drink", 9.5, "CHF", "everyday", "Coffee and cake", 0],
   ["expense", "Transportation", 42, "CHF", "everyday", "Train to Zürich", 1],
   ["expense", "Travel & Lodging", 218, "EUR", "euros", "Hotel in Vienna", 2],
   ["income", "Salary & Income", 5200, "CHF", "everyday", "Salary", 4],
   ["expense", "Housing & Utilities", 1450, "CHF", "everyday", "Rent", 5],
   ["expense", "Groceries", 112.4, "CHF", "everyday", "Dinner with friends", 7],
   ["expense", "Health & Wellness", 79, "CHF", "everyday", "Gym", 9],
-  ["expense", "Entertainment & Leisure", 34, "CHF", "cash", "Cinema", 11],
+  ["expense", "Entertainment & Leisure", 34, "CHF", "everyday", "Cinema", 11],
   ["expense", "Shopping", 129.9, "CHF", "everyday", "Winter boots", 13],
 ] as const;
 
@@ -84,18 +83,24 @@ test("README screenshots", async ({ page, request }) => {
   const hideEmail = () =>
     page.getByText(email).evaluate((el) => (el.textContent = "ana@example.com"));
 
+  // Tall enough to include the spending breakdown
+  await page.setViewportSize({ width: 1280, height: 1130 });
   await page.goto("/");
   await expect(page.getByText("Monthly Spending")).toBeVisible();
   await expect(page.getByText("Weekly shop")).toBeAttached();
   await hideEmail();
   await shoot("dashboard");
 
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/transactions");
   await expect(page.getByText("Weekly shop")).toBeVisible();
   await hideEmail();
   await shoot("transactions");
 
   await page.getByRole("button", { name: "Transfer" }).click();
+  await page
+    .getByLabel("Source Wallet")
+    .selectOption({ label: "Everyday (4820.35 CHF)" });
   await page.getByLabel("Amount").fill("250");
   await shoot("transfer");
 
