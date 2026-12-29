@@ -54,7 +54,7 @@ cp .env.example .env.local   # then fill in your Firebase web app settings
 npm run dev
 ```
 
-To work without a Firebase project, start the emulators (they need Java 21) and set `NEXT_PUBLIC_USE_EMULATORS=true`, `NEXT_PUBLIC_FIREBASE_API_KEY=demo` and `NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-waletly` in `.env.local`:
+To work without a Firebase project, start the emulators (they need Java 25) and set `NEXT_PUBLIC_USE_EMULATORS=true`, `NEXT_PUBLIC_FIREBASE_API_KEY=demo` and `NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-waletly` in `.env.local`:
 
 ```bash
 npx firebase-tools emulators:start --project demo-waletly --only auth,firestore
@@ -69,7 +69,7 @@ npx firebase-tools emulators:start --project demo-waletly --only auth,firestore
 | `npm run test:e2e` | The built app in a browser, from registration to a transfer |
 | `npm run screenshots` | Recreates the images above |
 
-The last three need Java 21. GitHub Actions runs all of them, with linting and type checks, on every pull request.
+The last three need Java 25. GitHub Actions runs all of them, with linting and type checks, on every pull request.
 
 ## Known limits
 
