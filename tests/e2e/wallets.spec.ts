@@ -45,6 +45,34 @@ test("a new user can record an expense and move money", async ({ page }) => {
   await expect(page.getByText(/100\sCHF/)).toBeVisible();
 });
 
+test("a spending category opens its transactions", async ({ page }) => {
+  await register(page);
+  await createWallet(page, "Everyday", "1000");
+
+  for (const [category, note] of [
+    ["Groceries", "Weekly shop"],
+    ["Shopping", "Winter boots"],
+  ]) {
+    await page.goto("/transactions");
+    await page.getByRole("button", { name: "Add Transaction" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Add Transaction" });
+    await dialog.getByLabel("Category").selectOption(category);
+    await dialog.getByLabel("Amount").fill("50");
+    await dialog.getByLabel("Description (Optional)").fill(note);
+    await dialog.getByRole("button", { name: "Save Transaction" }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  await page.goto("/");
+  await page.getByRole("link", { name: /Groceries/ }).click();
+  await expect(page).toHaveURL(/category=Groceries&month=\d{4}-\d{2}$/);
+  await expect(page.getByText("Weekly shop")).toBeVisible();
+  await expect(page.getByText("Winter boots")).toBeHidden();
+
+  await page.getByRole("button", { name: "Clear category filter" }).click();
+  await expect(page.getByText("Winter boots")).toBeVisible();
+});
+
 test("signed-out visitors are sent to the login page", async ({ page }) => {
   await page.goto("/transactions");
   await expect(page).toHaveURL(/\/login$/);

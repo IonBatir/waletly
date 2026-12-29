@@ -2,9 +2,9 @@
 
 import { Loader2 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
-import { useAuth } from "@/hooks";
+import { useAuth, useHideOnScroll } from "@/hooks";
 import { AppRoutes } from "@/lib/routes";
 
 import { BottomNav } from "@/components/layout/bottom-nav";
@@ -19,12 +19,21 @@ export default function DashboardLayout({
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const mainRef = useRef<HTMLElement>(null);
+  const { isVisible: isBottomNavVisible, handleScroll } =
+    useHideOnScroll(pathname);
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push(AppRoutes.LOGIN);
     }
   }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
 
   if (authLoading || !user) {
     return (
@@ -54,9 +63,15 @@ export default function DashboardLayout({
       <div className="flex flex-col flex-1 min-w-0 h-full">
         <Header title={getHeaderTitle(pathname)} />
 
-        <main className="flex-1 overflow-y-auto">{children}</main>
+        <main
+          ref={mainRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+        >
+          {children}
+        </main>
 
-        <BottomNav />
+        <BottomNav isVisible={isBottomNavVisible} />
       </div>
     </div>
   );

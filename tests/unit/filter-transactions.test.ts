@@ -35,6 +35,12 @@ describe("filterTransactions", () => {
     ).toEqual([salary]);
   });
 
+  it("filters by category in any letter case", () => {
+    expect(
+      filterTransactions(all, wallets, { category: "food & drink" }),
+    ).toEqual([coffee]);
+  });
+
   it("includes both the first and the last day of a range", () => {
     expect(
       filterTransactions(all, wallets, {

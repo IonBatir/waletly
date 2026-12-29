@@ -20,7 +20,7 @@ The screenshots use invented data.
 - Income and expenses in 11 categories
 - Transfers between wallets with the same currency
 - Total balance per currency, and spending per month and category
-- Search and filters by wallet, date and type
+- Search and filters by wallet, category, date and type. A category on the dashboard opens its transactions
 - Changes appear at once in every open tab
 
 ## How it works
