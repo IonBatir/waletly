@@ -116,7 +116,7 @@ export function MonthlySpendingOverview({
             </span>
           </div>
 
-          <div className="flex-grow space-y-4 pr-2">
+          <div className="flex-grow space-y-2 pr-2">
             {categoryBreakdown.map((item) => (
               <CategoryBar
                 key={item.category}
@@ -124,6 +124,7 @@ export function MonthlySpendingOverview({
                 amount={item.amount}
                 percentage={item.percentage}
                 currency={activeCurrency}
+                month={activeMonth}
               />
             ))}
           </div>

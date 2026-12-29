@@ -21,6 +21,8 @@ export default function TransactionsPage() {
   const router = useRouter();
 
   const walletIdParam = searchParams.get("wallet");
+  const categoryParam = searchParams.get("category");
+  const monthParam = searchParams.get("month");
 
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -31,8 +33,33 @@ export default function TransactionsPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<TransactionType | "all">("all");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const [userDateFrom, setUserDateFrom] = useState<string | null>(null);
+  const [userDateTo, setUserDateTo] = useState<string | null>(null);
+
+  const monthRange = useMemo(() => {
+    if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
+      const [yearStr, monthStr] = monthParam.split("-");
+      const year = parseInt(yearStr, 10);
+      const month = parseInt(monthStr, 10);
+      const lastDay = new Date(year, month, 0).getDate();
+      return {
+        from: `${yearStr}-${monthStr.padStart(2, "0")}-01`,
+        to: `${yearStr}-${monthStr.padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+      };
+    }
+    return null;
+  }, [monthParam]);
+
+  const dateFrom = userDateFrom !== null ? userDateFrom : (monthRange?.from || "");
+  const dateTo = userDateTo !== null ? userDateTo : (monthRange?.to || "");
+
+  const handleDateFromChange = (d: string) => {
+    setUserDateFrom(d);
+  };
+
+  const handleDateToChange = (d: string) => {
+    setUserDateTo(d);
+  };
 
   const { toastMessage, setToastMessage } = useToastMessage();
 
@@ -63,8 +90,33 @@ export default function TransactionsPage() {
     return wallets.find((w) => w.id === walletIdParam) || null;
   }, [walletIdParam, wallets]);
 
+  const updateQueryParams = (updates: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([key, value]) => {
+      if (!value || value === "all") {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    });
+    const queryString = params.toString();
+    router.push(
+      queryString
+        ? `${AppRoutes.TRANSACTIONS}?${queryString}`
+        : AppRoutes.TRANSACTIONS,
+    );
+  };
+
   const clearWalletFilter = () => {
-    router.push(AppRoutes.TRANSACTIONS);
+    updateQueryParams({ wallet: null });
+  };
+
+  const clearCategoryFilter = () => {
+    updateQueryParams({ category: null });
+  };
+
+  const handleCategoryChange = (category: string) => {
+    updateQueryParams({ category: category === "all" ? null : category });
   };
 
   const filteredTransactions = useMemo(() => {
@@ -73,6 +125,12 @@ export default function TransactionsPage() {
 
     return transactions.filter((tx) => {
       if (walletIdParam && tx.walletId !== walletIdParam) return false;
+      if (
+        categoryParam &&
+        tx.category.toLowerCase() !== categoryParam.toLowerCase()
+      ) {
+        return false;
+      }
 
       if (filterType !== "all" && tx.type !== filterType) return false;
       if (fromTs !== null && tx.date < fromTs) return false;
@@ -98,6 +156,7 @@ export default function TransactionsPage() {
     dateFrom,
     dateTo,
     walletIdParam,
+    categoryParam,
   ]);
 
   return (
@@ -134,21 +193,35 @@ export default function TransactionsPage() {
             )}
           </div>
 
-          {activeWallet && (
-            <div className="flex items-center gap-2">
+          {(activeWallet || categoryParam) && (
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[14px] text-on-surface-variant">
-                Showing for
+                Filtered by:
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-[13px] font-semibold">
-                {activeWallet.name}
-                <button
-                  onClick={clearWalletFilter}
-                  className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
-                  aria-label="Clear wallet filter"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
+              {activeWallet && (
+                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-[13px] font-semibold">
+                  <span>Wallet: {activeWallet.name}</span>
+                  <button
+                    onClick={clearWalletFilter}
+                    className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
+                    aria-label="Clear wallet filter"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              )}
+              {categoryParam && (
+                <span className="inline-flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1 rounded-full text-[13px] font-semibold">
+                  <span>Category: {categoryParam}</span>
+                  <button
+                    onClick={clearCategoryFilter}
+                    className="hover:bg-primary/20 rounded-full p-0.5 transition-colors cursor-pointer"
+                    aria-label="Clear category filter"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -157,12 +230,14 @@ export default function TransactionsPage() {
           <TransactionFilters
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
+            selectedCategory={categoryParam || "all"}
+            onCategoryChange={handleCategoryChange}
             filterType={filterType}
             onFilterTypeChange={setFilterType}
             dateFrom={dateFrom}
-            onDateFromChange={setDateFrom}
+            onDateFromChange={handleDateFromChange}
             dateTo={dateTo}
-            onDateToChange={setDateTo}
+            onDateToChange={handleDateToChange}
           />
 
           <div className="p-8 flex-1 flex flex-col">
