@@ -4,7 +4,9 @@ import { register } from "./helpers";
 
 async function createWallet(page: Page, name: string, balance: string) {
   await page.goto("/wallets");
-  await page.getByRole("button", { name: /wallet/i }).first().click();
+  await page
+    .getByRole("button", { name: /^(Get Started|Add New Account)$/ })
+    .click();
   const dialog = page.getByRole("dialog", { name: "Create Wallet" });
   await dialog.getByLabel("Wallet Name").fill(name);
   await dialog.getByLabel("Currency").selectOption("CHF");
