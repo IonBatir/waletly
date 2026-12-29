@@ -23,6 +23,7 @@ export function TabToggle<T extends string>({
           key={option.value}
           type="button"
           disabled={disabled}
+          aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={`flex-1 px-4 py-2 text-[13px] font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
             value === option.value

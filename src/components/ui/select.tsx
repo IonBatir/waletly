@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
@@ -7,14 +7,23 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, options, error, className = "", ...props }, ref) => {
+  ({ label, options, error, className = "", id, ...props }, ref) => {
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const errorId = `${fieldId}-error`;
+
     return (
       <div className={className}>
-        <label className="block text-[12px] font-semibold text-on-surface-variant mb-2">
+        <label
+          htmlFor={fieldId}
+          className="block text-[12px] font-semibold text-on-surface-variant mb-2">
           {label}
         </label>
         <select
           ref={ref}
+          id={fieldId}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
           className={`w-full h-12 px-4 rounded-[12px] border ${
             error
               ? "border-semantic-down focus:border-semantic-down"
@@ -33,7 +42,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           })}
         </select>
         {error && (
-          <span className="block mt-1 text-[11px] font-medium text-semantic-down">
+          <span
+            id={errorId}
+            className="block mt-1 text-[11px] font-medium text-semantic-down">
             {error}
           </span>
         )}

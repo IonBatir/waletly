@@ -1,7 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,6 +32,7 @@ export default function LoginPage() {
   const { user, loading: authLoading, signInWithGoogle } = useAuth();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -40,6 +44,8 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    trigger,
+    getValues,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -80,6 +86,27 @@ export default function LoginPage() {
     }
   };
 
+  const handleForgotPassword = async () => {
+    setError(null);
+    setNotice(null);
+    if (!(await trigger("email", { shouldFocus: true }))) return;
+
+    try {
+      await sendPasswordResetEmail(auth, getValues("email"));
+    } catch (err) {
+      const { code } = err as { code?: string };
+      // Do not reveal whether an account exists
+      if (code !== "auth/user-not-found") {
+        console.error(err);
+        setError("We could not send the email. Please try again later.");
+        return;
+      }
+    }
+    setNotice(
+      "If an account uses this email, a link to reset the password is on its way.",
+    );
+  };
+
   if (authLoading) {
     return (
       <div className="flex-grow flex items-center justify-center bg-surface-soft">
@@ -94,6 +121,7 @@ export default function LoginPage() {
         title="Sign in to manage your wealth"
         subtitle="Access your account to start managing your portfolio today."
         error={error}
+        notice={notice}
         onGoogleSignIn={handleGoogleSignIn}
         isSubmitting={isSubmitting}
       >
@@ -118,12 +146,14 @@ export default function LoginPage() {
             error={errors.password?.message}
             disabled={isSubmitting}
             rightElement={
-              <Link
-                className="font-sans font-medium text-[12px] leading-[16px] text-primary hover:underline"
-                href={AppRoutes.FORGOT_PASSWORD}
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={isSubmitting}
+                className="font-sans font-medium text-[12px] leading-[16px] text-primary hover:underline cursor-pointer"
               >
                 Forgot password?
-              </Link>
+              </button>
             }
             {...register("password")}
           />
