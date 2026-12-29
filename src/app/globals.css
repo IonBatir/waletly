@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color tokens from DESIGN.md */
+  /* Color tokens */
   --color-primary: #0052ff;
   --color-primary-active: #003ecc;
   --color-primary-disabled: #a8b8cc;
@@ -26,7 +26,7 @@
   --color-accent-yellow: #f4b000;
   --color-error: #cf202f;
 
-  /* Stitch Screen Colors */
+  /* Surfaces and text */
   --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f3f4f5;
   --color-surface-container: #edeeef;
@@ -40,7 +40,7 @@
   --font-sans: var(--font-inter), -apple-system, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
   
-  /* Radius tokens from DESIGN.md */
+  /* Radius tokens */
   --radius-none: 0px;
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -50,7 +50,7 @@
   --radius-pill: 100px;
   --radius-full: 9999px;
   
-  /* Spacing tokens from DESIGN.md */
+  /* Spacing tokens */
   --spacing-xxs: 4px;
   --spacing-xs: 8px;
   --spacing-sm: 12px;
@@ -61,7 +61,7 @@
   --spacing-xxl: 48px;
   --spacing-section: 96px;
 
-  /* Custom spacings from Stitch */
+  /* Layout spacing */
   --spacing-stack-xs: 0.5rem;
   --spacing-stack-sm: 1rem;
   --spacing-stack-md: 1.5rem;
@@ -71,7 +71,7 @@
   --spacing-margin-mobile: 1rem;
   --spacing-container-max: 1200px;
 
-  /* Typography tokens from DESIGN.md mapped as text classes */
+  /* Typography tokens mapped as text classes */
   --text-display-mega: 80px;
   --text-display-mega-line-height: 1.0;
   --text-display-mega-letter-spacing: -2px;
@@ -159,7 +159,7 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Custom Components utilities mapped from DESIGN.md */
+/* Custom Components utilities mapped */
 @utility top-nav-light {
   background-color: var(--color-canvas);
   color: var(--color-ink);

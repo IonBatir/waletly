@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { z } from "zod";
 
 import { useAuth } from "@/hooks";
+import { startOfDay, toDateInputValue } from "@/lib/dates";
 import { addTransaction } from "@/lib/db";
 import { TransactionCategory, TransactionType, Wallet } from "@/types";
 
@@ -40,14 +41,14 @@ const transactionSchema = z.object({
   description: z.string().optional(),
 });
 
-const INITIAL_FORM_STATE = {
+const getInitialFormState = () => ({
   type: TransactionType.EXPENSE,
   walletId: "",
   amount: "",
   category: TX_CATEGORY_OPTIONS[0],
-  date: new Date().toISOString().split("T")[0],
+  date: toDateInputValue(),
   description: "",
-};
+});
 
 export function AddTransactionModal({
   isOpen,
@@ -57,7 +58,7 @@ export function AddTransactionModal({
 }: AddTransactionModalProps) {
   const { user } = useAuth();
 
-  const [formData, setFormData] = useState(INITIAL_FORM_STATE);
+  const [formData, setFormData] = useState(getInitialFormState);
   const [errors, setErrors] = useState<{
     walletId?: string;
     amount?: string;
@@ -70,7 +71,7 @@ export function AddTransactionModal({
   const walletId = formData.walletId || wallets[0]?.id || "";
 
   const handleChange = (
-    field: keyof typeof INITIAL_FORM_STATE,
+    field: keyof ReturnType<typeof getInitialFormState>,
     value: string,
   ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -126,12 +127,12 @@ export function AddTransactionModal({
           `${parsedData.category} transaction`,
         amount: amountNum,
         currency: selectedWallet.currency,
-        date: new Date(parsedData.date + "T00:00:00").getTime(),
+        date: startOfDay(parsedData.date),
         walletId: parsedData.walletId,
         type: parsedData.type,
       });
 
-      setFormData({ ...INITIAL_FORM_STATE, walletId: parsedData.walletId });
+      setFormData({ ...getInitialFormState(), walletId: parsedData.walletId });
       onSuccess("Transaction added successfully!");
       onClose();
     } catch (error) {

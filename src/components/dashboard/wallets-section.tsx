@@ -30,6 +30,7 @@ export function WalletsSection({
         <div className="flex gap-2">
           <button
             onClick={onOpenWalletModal}
+            aria-label="Add wallet"
             className="bg-primary hover:bg-primary-active text-white h-12 px-6 rounded-full font-sans text-[14px] font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-sm active:scale-95"
           >
             <Plus className="w-5 h-5" />

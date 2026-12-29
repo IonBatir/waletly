@@ -34,15 +34,10 @@ const walletSchema = z.object({
   balance: z
     .string()
     .min(1, "Starting balance is required")
-    .refine(
-      (val) => {
-        const num = Number(val);
-        return !isNaN(num) && num > 0;
-      },
-      {
-        message: "Starting balance must be a number greater than 0",
-      },
-    ),
+    // Empty wallets start at 0 and credit cards can start below it
+    .refine((val) => Number.isFinite(Number(val)), {
+      message: "Starting balance must be a number",
+    }),
   color: z.string(),
 });
 
@@ -183,14 +178,16 @@ export function CreateWalletModal({
         />
 
         <div>
-          <label className="block text-[12px] font-semibold text-on-surface-variant mb-2">
+          <span className="block text-[12px] font-semibold text-on-surface-variant mb-2">
             Top Stripe Color
-          </label>
+          </span>
           <div className="flex gap-4 mt-2.5">
-            {WALLET_COLOR_OPTIONS.map((colorHex) => (
+            {WALLET_COLOR_OPTIONS.map((colorHex, index) => (
               <button
                 key={colorHex}
                 type="button"
+                aria-label={`Color ${index + 1}`}
+                aria-pressed={formData.color === colorHex}
                 onClick={() => handleChange("color", colorHex)}
                 disabled={isSubmitting}
                 className={`w-8 h-8 rounded-full cursor-pointer transition-all ${

@@ -5,6 +5,7 @@ interface AuthCardProps {
   title: string;
   subtitle: string;
   error?: string | null;
+  notice?: string | null;
   children: React.ReactNode;
   onGoogleSignIn?: () => void;
   isSubmitting?: boolean;
@@ -14,6 +15,7 @@ export function AuthCard({
   title,
   subtitle,
   error,
+  notice,
   children,
   onGoogleSignIn,
   isSubmitting = false,
@@ -34,6 +36,15 @@ export function AuthCard({
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
+      )}
+
+      {notice && (
+        <p
+          role="status"
+          className="mb-6 p-4 bg-semantic-up/10 rounded-[12px] text-on-surface font-sans text-[14px] leading-[20px]"
+        >
+          {notice}
+        </p>
       )}
 
       {children}

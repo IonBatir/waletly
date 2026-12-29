@@ -12,10 +12,8 @@ interface HeaderProps {
 export function Header({ title = "Overview" }: HeaderProps) {
   const { user, handleSignOut } = useAuth();
 
-  const userEmail = user?.email || "user@example.com";
-  const userPhoto =
-    user?.photoURL ||
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuDSJfZIlHYfvM_z0ofpVHRZYwmtyVfXaEHdwY1uDXeS0kG96YOv32e2wBSJ1O8O-bl63FDYuupoeuhK-EkN46o82k3W3klSzfezxX4WRQmh1R0B-16hAhRvPCheG99l6y45gYedoSSCd0ftCGdSAdT4Ih2dg8-OLjEuIGddS4gzP_mOrBx53GWE6ziy-YAFYOKCqdl_DUWOUxrypffw8YgA9EqYMUs8wvlHI7PPiLpPuCdZygQM-7kr0K-f7L2-OBdYoDWzrOeL5YU";
+  const userEmail = user?.email || "";
+  const initial = (user?.displayName || userEmail).charAt(0).toUpperCase();
 
   return (
     <header className="h-16 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-4 md:px-6 flex-shrink-0">
@@ -39,13 +37,17 @@ export function Header({ title = "Overview" }: HeaderProps) {
         </button>
 
         <div className="h-8 w-8 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden border border-outline-variant select-none hidden md:flex">
-          <Image
-            alt="User avatar"
-            className="h-full w-full object-cover"
-            src={userPhoto}
-            width={32}
-            height={32}
-          />
+          {user?.photoURL ? (
+            <Image
+              alt=""
+              className="h-full w-full object-cover"
+              src={user.photoURL}
+              width={32}
+              height={32}
+            />
+          ) : (
+            <span className="text-[13px] font-bold text-primary">{initial}</span>
+          )}
         </div>
       </div>
     </header>

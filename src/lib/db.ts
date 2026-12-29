@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "@/types";
 import { db } from "./firebase";
+import { addMoney, applyTransaction, subtractMoney } from "./money";
 
 const USER_COLLECTION = "users";
 const WALLETS_COLLECTION = "wallets";
@@ -57,13 +58,11 @@ export async function addTransaction(
 
     const currentBalance = Number(walletDoc.data().balance || 0);
     const txAmount = Math.abs(Number(txData.amount));
-    let newBalance = currentBalance;
-
-    if (txData.type === TransactionType.EXPENSE) {
-      newBalance = currentBalance - txAmount;
-    } else if (txData.type === TransactionType.INCOME) {
-      newBalance = currentBalance + txAmount;
-    }
+    const newBalance = applyTransaction(
+      currentBalance,
+      txData.type,
+      txAmount,
+    );
 
     const newTxDocRef = doc(
       collection(db, USER_COLLECTION, userId, TRANSACTIONS_COLLECTION),
@@ -134,8 +133,11 @@ export async function transferFunds(
       throw new Error("Insufficient funds in the source wallet!");
     }
 
-    const newSourceBalance = currentSourceBalance - transferAmount;
-    const newDestBalance = currentDestBalance + transferAmount;
+    const newSourceBalance = subtractMoney(
+      currentSourceBalance,
+      transferAmount,
+    );
+    const newDestBalance = addMoney(currentDestBalance, transferAmount);
 
     const txDate = date || Date.now();
 
