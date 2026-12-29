@@ -34,20 +34,6 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </main>
 
       <footer className="w-full flex flex-col items-center justify-center py-stack-md gap-stack-xs bg-transparent">
-        <div className="flex gap-stack-md mb-2">
-          <Link
-            className="font-sans text-[14px] leading-[20px] text-body hover:text-primary transition-all"
-            href={AppRoutes.PRIVACY}
-          >
-            Privacy Policy
-          </Link>
-          <Link
-            className="font-sans text-[14px] leading-[20px] text-body hover:text-primary transition-all"
-            href={AppRoutes.TERMS}
-          >
-            Terms of Service
-          </Link>
-        </div>
         <p className="font-sans text-[14px] leading-[20px] text-body opacity-60">
           &copy; {currentYear} {APP_NAME}
         </p>
